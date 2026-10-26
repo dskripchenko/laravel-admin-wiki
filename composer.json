@@ -1,0 +1,70 @@
+{
+    "name": "dskripchenko/laravel-admin-wiki",
+    "description": "A Confluence-like wiki for dskripchenko/laravel-admin: spaces, page trees, Markdown and OpenAPI pages, immutable versions, diffs, three-way merge and macros.",
+    "type": "library",
+    "keywords": [
+        "laravel",
+        "admin",
+        "wiki",
+        "confluence",
+        "markdown",
+        "openapi",
+        "documentation",
+        "dskripchenko"
+    ],
+    "homepage": "https://github.com/dskripchenko/laravel-admin-wiki",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Denis Skripchenko",
+            "email": "denskrp90@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/dskripchenko/laravel-admin-wiki/issues",
+        "source": "https://github.com/dskripchenko/laravel-admin-wiki"
+    },
+    "require": {
+        "php": "^8.2",
+        "dskripchenko/laravel-admin": "^1.61",
+        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/database": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/events": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "suggest": {
+        "symfony/yaml": "Full YAML parsing of OpenAPI pages; without it YAML specs get a structural check only"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dskripchenko\\LaravelAdminWiki\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Dskripchenko\\LaravelAdminWiki\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Dskripchenko\\LaravelAdminWiki\\AdminWikiServiceProvider"
+            ]
+        },
+        "branch-alias": {
+            "dev-main": "0.x-dev"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
