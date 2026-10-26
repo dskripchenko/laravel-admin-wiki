@@ -81,7 +81,7 @@ class WikiSpaceScreen extends WikiScreen
             return [Layout::markdown(__('Пространство не найдено или нет доступа.'))];
         }
 
-        return [
+        $layout = [
             Layout::infolist([
                 TextEntry::make('key')->label(__('Ключ'))->copyable(),
                 BadgeEntry::make('type')->label(__('Тип'))->labels(SpaceType::labels()),
@@ -91,12 +91,16 @@ class WikiSpaceScreen extends WikiScreen
                     ->colors(['active' => 'success', 'archived' => 'warning'])
                     ->labels(['active' => 'Активно', 'archived' => 'В архиве']),
             ])->layout('grid'),
-            Layout::markdown((string) $space->description),
-            Layout::tabs([
-                __('Страницы') => [Layout::markdown(fn (): string => $this->treeMarkdown($space))],
-                __('Корзина') => [Layout::markdown(fn (): string => $this->trashMarkdown($space))],
-            ]),
         ];
+        if (trim((string) $space->description) !== '') {
+            $layout[] = Layout::markdown((string) $space->description);
+        }
+        $layout[] = Layout::tabs([
+            __('Страницы') => [Layout::markdown(fn (): string => $this->treeMarkdown($space))],
+            __('Корзина') => [Layout::markdown(fn (): string => $this->trashMarkdown($space))],
+        ]);
+
+        return $layout;
     }
 
     public function commandBar(): array

@@ -19,6 +19,13 @@ abstract class TestCase extends PackageTestCase
     use ActsAsAdmin;
     use InteractsWithAdminResources;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Assertions read the source strings; one test checks English.
+        $this->app->setLocale('ru');
+    }
+
     protected function additionalProviders(): array
     {
         return [AdminWikiServiceProvider::class];
