@@ -57,3 +57,13 @@ adheres to [Semantic Versioning](https://semver.org/).
   it returns. Pure-PHP `Anchoring\QuoteAnchorer`. Events `PageCommentAdded`,
   `CommentThreadResolved`, `CommentsReanchored`. Panel: **Comment**, a
   **Comments** tab with orphaned threads apart, reply, resolve and reopen.
+- **Page restrictions.** Per page, optional view and edit lists of subjects
+  (`user:<id>`, `group:<name>` through the host's `GroupResolver`); view is
+  inherited by descendants (each restricted ancestor must be passed), edit
+  is not. Restrictions only narrow `WikiAccess`. Enforced through
+  `PageAccess` and `Page::visibleTo()` (a `NOT IN` list of hidden pages):
+  screens, the tree (`PageTree::visibleTree()`), child lists, macros,
+  favourites and recently viewed. The acting user is kept on a list they
+  set; space administrators list and lift restrictions. Event
+  `PageRestrictionsChanged` with the affected page ids for search indexes;
+  `viewRestrictions()` for storing access with indexed documents.

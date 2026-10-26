@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dskripchenko\LaravelAdminWiki\Rendering;
 
+use Dskripchenko\LaravelAdminWiki\Access\PageAccess;
 use Dskripchenko\LaravelAdminWiki\Contracts\PageUrlGenerator;
 use Dskripchenko\LaravelAdminWiki\Contracts\WikiAccess;
 use Dskripchenko\LaravelAdminWiki\Enums\PageKind;
@@ -27,11 +28,12 @@ class PageRenderer
         private readonly PageUrlGenerator $urls,
         private readonly WikiAccess $access,
         private readonly int $includeDepth = 3,
+        private readonly ?PageAccess $pageAccess = null,
     ) {}
 
     public function context(?Page $page, ?Authenticatable $user): RenderContext
     {
-        return new RenderContext($page, $user, $this->pages, $this->urls, $this->access, $this->includeDepth, $page === null ? [] : [$page->id]);
+        return new RenderContext($page, $user, $this->pages, $this->urls, $this->access, $this->includeDepth, $page === null ? [] : [$page->id], $this->pageAccess);
     }
 
     /**

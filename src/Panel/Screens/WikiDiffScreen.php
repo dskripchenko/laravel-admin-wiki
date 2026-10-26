@@ -116,6 +116,9 @@ class WikiDiffScreen extends WikiScreen
             return null;
         }
         $page->setRelation('space', $space);
+        if (! $this->pageAccess()->canView($this->user(), $page)) {
+            return null;
+        }
         $versions = PageVersion::query()->where('page_id', $page->id)->whereIn('number', [(int) $from, (int) $to])->get()->keyBy('number');
         $old = $versions->get((int) $from);
         $new = $versions->get((int) $to);

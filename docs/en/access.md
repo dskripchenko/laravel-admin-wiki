@@ -43,6 +43,7 @@ Where it applies:
 | every changing screen method | `admin.wiki.edit` (or `.manage`) **and** `canEdit` / `canAdminister` |
 | `{{include}}`, `{{children:…}}` | `canView` of the referenced page's space, for the reader |
 | favourites, recently viewed | visible pages only |
+| every page lookup, the tree, child lists, macros | the page's [restrictions](restrictions.md) as well |
 
 ## Proposals and comments
 

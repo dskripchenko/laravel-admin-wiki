@@ -30,6 +30,10 @@ final class ChildrenMacro implements Macro
 
         $items = [];
         foreach ($context->pages->children($page) as $child) {
+            // A child under a view restriction stays out of the list.
+            if (! $context->canView($child)) {
+                continue;
+            }
             $items[] = '- '.Markdown::link($child->title, $context->urlOf($child));
         }
 

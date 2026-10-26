@@ -33,6 +33,7 @@ class PageTree
         private readonly PageEditor $editor,
         private readonly ContentValidator $validator,
         private readonly Dispatcher $events,
+        private readonly PageRestrictions $restrictions,
     ) {}
 
     public function createSpace(string $key, string $name, SpaceType $type = SpaceType::Team, ?string $description = null, ?Authenticatable $owner = null): Space
@@ -151,6 +152,8 @@ class PageTree
                 $this->renumber($this->siblings($fromSpace, $fromParent));
             }
             $page->refresh();
+            // Inherited view restrictions follow the new ancestors.
+            $this->restrictions->flush();
 
             $this->events->dispatch(new PageMoved($page, $fromSpace, $fromParent, $subtree, UserKey::of($user)));
 
@@ -233,6 +236,7 @@ class PageTree
                 $root = $candidate;
             }
             $root->refresh();
+            $this->restrictions->flush();
 
             $this->events->dispatch(new PageRestored($root, $ids, UserKey::of($user)));
 
@@ -339,6 +343,19 @@ class PageTree
         return $this->build($byParent, 0, 0);
     }
 
+    /**
+     * The tree without the pages the user's view restrictions hide (and
+     * hence without their subtrees): what a space screen may show.
+     *
+     * @return list<TreeNode>
+     */
+    public function visibleTree(Space $space, ?Authenticatable $user): array
+    {
+        $hidden = array_flip($this->restrictions->hiddenPageIds($user));
+
+        return $hidden === [] ? $this->tree($space) : self::without($this->tree($space), $hidden);
+    }
+
     public function uniqueSlug(int $spaceId, string $source, ?int $ignoreId = null): string
     {
         $base = Str::slug($source);
@@ -370,6 +387,23 @@ class PageTree
         }
 
         return $nodes;
+    }
+
+    /**
+     * @param  list<TreeNode>  $nodes
+     * @param  array<int, int>  $hidden
+     * @return list<TreeNode>
+     */
+    private static function without(array $nodes, array $hidden): array
+    {
+        $out = [];
+        foreach ($nodes as $node) {
+            if (! isset($hidden[$node->page->id])) {
+                $out[] = new TreeNode($node->page, $node->depth, self::without($node->children, $hidden));
+            }
+        }
+
+        return $out;
     }
 
     private function copyNode(Page $source, ?Page $parent, Space $space, bool $deep, ?Authenticatable $user, ?string $title): Page

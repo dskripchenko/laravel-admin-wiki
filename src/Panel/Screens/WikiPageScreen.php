@@ -26,6 +26,7 @@ use Dskripchenko\LaravelAdminWiki\Models\PageVersion;
 use Dskripchenko\LaravelAdminWiki\Models\Space;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesComments;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesProposals;
+use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesRestrictions;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
 use Dskripchenko\LaravelAdminWiki\Rendering\PageRenderer;
@@ -47,6 +48,7 @@ class WikiPageScreen extends WikiScreen
 {
     use HandlesComments;
     use HandlesProposals;
+    use HandlesRestrictions;
 
     private const EDIT_MODAL = 'wiki-edit';
 
@@ -119,10 +121,11 @@ class WikiPageScreen extends WikiScreen
                 'title' => $child->title,
                 'slug' => $child->slug,
                 'url' => $this->urls()->page($page->space->key, $child->slug),
-            ], $page->children()->get()->all()),
+            ], $page->children()->visibleTo($user)->get()->all()),
             'versions' => $versions,
             'proposals' => $this->proposalState($page),
             'comments' => $this->commentState($page),
+            'restrictions' => $this->restrictionState($page),
         ];
     }
 
@@ -145,6 +148,7 @@ class WikiPageScreen extends WikiScreen
                     ->labels(['current' => 'Актуальна', 'archived' => 'В архиве']),
                 TextEntry::make('draft_saved_at')->label(__('Ваш черновик'))->asDateTime(),
             ])->layout('grid'),
+            ...$this->notes($page),
             Layout::tabs([
                 __('Страница') => [
                     Layout::markdown(fn (): string => app(PageRenderer::class)->render($page, $this->user()))->toc(),
@@ -207,6 +211,7 @@ class WikiPageScreen extends WikiScreen
                 ]),
                 ...$this->decideProposalActions($page, $canEdit),
                 ...$this->threadActions($page),
+                ...$this->restrictionActions($page, $canEdit),
                 ModalAction::make(__('Восстановить версию'))->withName('restore_version')->method('restoreVersion')
                     ->permission(Permissions::EDIT)->canSee($canEdit)->fields([
                         Select::make('restore_number')->title(__('Версия'))->options($this->versionOptions($page))->required(),
@@ -484,6 +489,10 @@ class WikiPageScreen extends WikiScreen
             ? ($space->home_page_id === null ? null : $space->homePage)
             : $space->pages()->where('slug', $slug)->first();
         $page?->setRelation('space', $space);
+        // A page under a view restriction the user does not pass does not exist for them.
+        if ($page !== null && ! $this->pageAccess()->canView($this->user(), $page)) {
+            $page = null;
+        }
 
         return $this->page = $page;
     }
@@ -540,7 +549,7 @@ class WikiPageScreen extends WikiScreen
             }
         }
         $skip = $excludeSubtree ? [$page->id, ...app(PageTree::class)->descendantIds($page)] : [];
-        foreach (TreeNode::flatten(app(PageTree::class)->tree($page->space)) as $node) {
+        foreach (TreeNode::flatten(app(PageTree::class)->visibleTree($page->space, $user)) as $node) {
             // A skipped page's descendants are in the skip list as well.
             if (! in_array($node->page->id, $skip, true)) {
                 $options['page:'.$node->page->id] = $page->space->key.' / '.str_repeat('— ', $node->depth).$node->page->title;
@@ -585,6 +594,24 @@ class WikiPageScreen extends WikiScreen
         return max(1, ($page->currentVersion->number ?? 1) - 1);
     }
 
+    /**
+     * Notes shown above the page when there is something to say: its
+     * restrictions.
+     *
+     * @return list<\Dskripchenko\LaravelAdmin\Layout\Markdown>
+     */
+    private function notes(Page $page): array
+    {
+        $out = [];
+        foreach ([$this->restrictionNote($page)] as $note) {
+            if ($note !== '') {
+                $out[] = Layout::markdown($note);
+            }
+        }
+
+        return $out;
+    }
+
     private function breadcrumbs(Page $page): string
     {
         $crumbs = [Markdown::link($page->space->name, $this->urls()->space($page->space->key))];
@@ -599,7 +626,7 @@ class WikiPageScreen extends WikiScreen
     private function childrenList(Page $page): string
     {
         $items = [];
-        foreach ($page->children()->get() as $child) {
+        foreach ($page->children()->visibleTo($this->user())->get() as $child) {
             $items[] = '- '.Markdown::link($child->title, $this->urls()->page($page->space->key, $child->slug));
         }
 

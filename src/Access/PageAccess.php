@@ -8,6 +8,7 @@ use Dskripchenko\LaravelAdminWiki\Contracts\ContributionAccess;
 use Dskripchenko\LaravelAdminWiki\Contracts\WikiAccess;
 use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Models\Space;
+use Dskripchenko\LaravelAdminWiki\Services\PageRestrictions;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
@@ -20,7 +21,10 @@ use Illuminate\Contracts\Auth\Authenticatable;
  */
 class PageAccess
 {
-    public function __construct(private readonly WikiAccess $access) {}
+    public function __construct(
+        private readonly WikiAccess $access,
+        private readonly PageRestrictions $restrictions,
+    ) {}
 
     public function wikiAccess(): WikiAccess
     {
@@ -29,7 +33,7 @@ class PageAccess
 
     public function canView(?Authenticatable $user, Page $page): bool
     {
-        return $this->access->canView($user, $page->space);
+        return $this->access->canView($user, $page->space) && $this->restrictions->canView($user, $page);
     }
 
     public function canEdit(?Authenticatable $user, Space|Page $target): bool
@@ -38,7 +42,7 @@ class PageAccess
             return $this->access->canEdit($user, $target);
         }
 
-        return $this->access->canEdit($user, $target);
+        return $this->access->canEdit($user, $target) && $this->restrictions->canEdit($user, $target);
     }
 
     /**

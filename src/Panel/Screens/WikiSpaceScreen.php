@@ -11,15 +11,18 @@ use Dskripchenko\LaravelAdmin\Field\Select;
 use Dskripchenko\LaravelAdmin\Infolist\BadgeEntry;
 use Dskripchenko\LaravelAdmin\Infolist\TextEntry;
 use Dskripchenko\LaravelAdmin\Layout\Layout;
+use Dskripchenko\LaravelAdmin\Permission\PermissionCheck;
 use Dskripchenko\LaravelAdmin\Resource\ActionFailedException;
 use Dskripchenko\LaravelAdminWiki\Contracts\UserDirectory;
 use Dskripchenko\LaravelAdminWiki\Enums\PageKind;
+use Dskripchenko\LaravelAdminWiki\Enums\RestrictionType;
 use Dskripchenko\LaravelAdminWiki\Enums\SpaceType;
 use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Models\Space;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
 use Dskripchenko\LaravelAdminWiki\Services\Engagement;
+use Dskripchenko\LaravelAdminWiki\Services\PageRestrictions;
 use Dskripchenko\LaravelAdminWiki\Services\PageTree;
 use Dskripchenko\LaravelAdminWiki\Services\TreeNode;
 
@@ -68,7 +71,7 @@ class WikiSpaceScreen extends WikiScreen
             'type' => $space->type->value,
             'owner' => $owner,
             'status' => $space->isArchived() ? 'archived' : 'active',
-            'pages' => Page::query()->where('space_id', $space->id)->count(),
+            'pages' => Page::query()->visibleTo($this->user())->where('space_id', $space->id)->count(),
             'watching' => app(Engagement::class)->isWatching($space, $this->user()),
             'trash' => $this->trash($space),
         ];
@@ -95,10 +98,14 @@ class WikiSpaceScreen extends WikiScreen
         if (trim((string) $space->description) !== '') {
             $layout[] = Layout::markdown((string) $space->description);
         }
-        $layout[] = Layout::tabs([
+        $tabs = [
             __('Страницы') => [Layout::markdown(fn (): string => $this->treeMarkdown($space))],
             __('Корзина') => [Layout::markdown(fn (): string => $this->trashMarkdown($space))],
-        ]);
+        ];
+        if ($this->administers($space)) {
+            $tabs[__('Ограничения страниц')] = [Layout::markdown(fn (): string => $this->restrictedMarkdown($space))];
+        }
+        $layout[] = Layout::tabs($tabs);
 
         return $layout;
     }
@@ -129,6 +136,10 @@ class WikiSpaceScreen extends WikiScreen
                 ]),
             Button::make(app(Engagement::class)->isWatching($space, $user) ? __('Не следить') : __('Следить'))
                 ->withName('watch')->method('toggleWatch')->icon('eye'),
+            ModalAction::make(__('Снять ограничения страницы'))->withName('lift_restrictions')->method('liftRestrictions')
+                ->permission(Permissions::MANAGE)->canSee($this->administers($space) && app(PageRestrictions::class)->restricted($space) !== [])->fields([
+                    Select::make('restricted_page')->title(__('Страница'))->options($this->restrictedOptions($space))->required(),
+                ]),
             Button::make($space->isArchived() ? __('Вернуть из архива') : __('В архив'))->withName('archive')->method('toggleArchive')
                 ->permission(Permissions::MANAGE)->canSee($user !== null && $this->access()->canAdminister($user, $space))
                 ->confirm(__('Изменить архивный статус пространства?')),
@@ -168,7 +179,7 @@ class WikiSpaceScreen extends WikiScreen
         $space = $this->spaceOf($state);
         $user = $this->assertCanEdit($space);
         $id = $state['trashed_page'] ?? null;
-        $page = is_numeric($id) ? Page::onlyTrashed()->where('space_id', $space->id)->find((int) $id) : null;
+        $page = is_numeric($id) ? Page::onlyTrashed()->visibleTo($this->user())->where('space_id', $space->id)->find((int) $id) : null;
         if ($page === null) {
             throw new ActionFailedException(__('Страница не найдена в корзине'));
         }
@@ -205,6 +216,29 @@ class WikiSpaceScreen extends WikiScreen
         return ['message' => $space->isArchived() ? __('Пространство в архиве') : __('Пространство возвращено из архива'), 'refresh' => true];
     }
 
+    /**
+     * Lifts both restrictions of a page: the way out when a page was
+     * restricted to people who left.
+     *
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    public function liftRestrictions(array $state): array
+    {
+        $space = $this->spaceOf($state);
+        $user = $this->assertCanAdminister($space);
+        $id = $state['restricted_page'] ?? null;
+        $page = is_numeric($id) ? Page::withTrashed()->where('space_id', $space->id)->find((int) $id) : null;
+        if ($page === null) {
+            throw new ActionFailedException(__('Страница не найдена'));
+        }
+        $restrictions = app(PageRestrictions::class);
+        $restrictions->set($page, RestrictionType::View, [], $user);
+        $restrictions->set($page, RestrictionType::Edit, [], $user);
+
+        return ['message' => __('Ограничения сняты'), 'refresh' => true];
+    }
+
     protected function space(): ?Space
     {
         if (! $this->resolved) {
@@ -239,7 +273,7 @@ class WikiSpaceScreen extends WikiScreen
      */
     private function trash(Space $space): array
     {
-        $trashed = Page::onlyTrashed()->where('space_id', $space->id)->orderByDesc('deleted_at')->orderByDesc('id')
+        $trashed = Page::onlyTrashed()->visibleTo($this->user())->where('space_id', $space->id)->orderByDesc('deleted_at')->orderByDesc('id')
             ->get(['id', 'parent_id', 'title', 'slug', 'trash_batch', 'deleted_at']);
         $byBatch = [];
         foreach ($trashed as $page) {
@@ -262,7 +296,7 @@ class WikiSpaceScreen extends WikiScreen
     private function parentOptions(Space $space): array
     {
         $options = [];
-        foreach (TreeNode::flatten(app(PageTree::class)->tree($space)) as $node) {
+        foreach (TreeNode::flatten(app(PageTree::class)->visibleTree($space, $this->user())) as $node) {
             $options[$node->page->id] = str_repeat('— ', $node->depth).$node->page->title;
         }
 
@@ -272,7 +306,7 @@ class WikiSpaceScreen extends WikiScreen
     private function treeMarkdown(Space $space): string
     {
         $lines = [];
-        foreach (TreeNode::flatten(app(PageTree::class)->tree($space)) as $node) {
+        foreach (TreeNode::flatten(app(PageTree::class)->visibleTree($space, $this->user())) as $node) {
             $page = $node->page;
             $suffix = ($page->id === $space->home_page_id ? ' · *'.__('домашняя').'*' : '')
                 .($page->isArchived() ? ' · *'.__('в архиве').'*' : '')
@@ -281,6 +315,40 @@ class WikiSpaceScreen extends WikiScreen
         }
 
         return $lines === [] ? (string) __('В пространстве ещё нет страниц.') : implode("\n", $lines);
+    }
+
+    private function administers(Space $space): bool
+    {
+        $user = $this->user();
+
+        return $user !== null && PermissionCheck::allows(Permissions::MANAGE) && $this->access()->canAdminister($user, $space);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function restrictedOptions(Space $space): array
+    {
+        $options = [];
+        foreach (app(PageRestrictions::class)->restricted($space) as $row) {
+            $options[$row['page_id']] = $row['title'];
+        }
+
+        return $options;
+    }
+
+    private function restrictedMarkdown(Space $space): string
+    {
+        $rows = app(PageRestrictions::class)->restricted($space);
+        if ($rows === []) {
+            return (string) __('В пространстве нет страниц с ограничениями.');
+        }
+        $lines = ['| '.__('Страница').' | '.__('Просмотр').' | '.__('Правка').' |', '|---|---|---|'];
+        foreach ($rows as $row) {
+            $lines[] = '| '.Markdown::cell($row['title']).' | '.Markdown::cell(implode(', ', $row['view'])).' | '.Markdown::cell(implode(', ', $row['edit'])).' |';
+        }
+
+        return implode("\n", $lines);
     }
 
     private function trashMarkdown(Space $space): string

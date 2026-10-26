@@ -6,6 +6,7 @@ namespace Dskripchenko\LaravelAdminWiki\Models;
 
 use Carbon\CarbonInterface;
 use Dskripchenko\LaravelAdminWiki\Enums\PageKind;
+use Dskripchenko\LaravelAdminWiki\Services\PageRestrictions;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -100,7 +101,8 @@ class Page extends Model
     }
 
     /**
-     * Pages in the spaces the user may see. A subquery, so the filter stays
+     * Pages in the spaces the user may see, minus the pages their view
+     * restrictions hide. A subquery and a `NOT IN` list, so the filter stays
      * in SQL and composes with pagination.
      *
      * @param  Builder<Page>  $query
@@ -108,6 +110,9 @@ class Page extends Model
      */
     public function scopeVisibleTo(Builder $query, ?Authenticatable $user): Builder
     {
-        return $query->whereIn('space_id', Space::query()->visibleTo($user)->select('id'));
+        $query->whereIn($query->qualifyColumn('space_id'), Space::query()->visibleTo($user)->select('id'));
+        $hidden = app(PageRestrictions::class)->hiddenPageIds($user);
+
+        return $hidden === [] ? $query : $query->whereNotIn($query->qualifyColumn('id'), $hidden);
     }
 }

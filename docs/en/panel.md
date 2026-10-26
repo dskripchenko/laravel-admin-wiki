@@ -29,7 +29,12 @@ Key, type, owner, page count, status, the description, then tabs:
 - **Trash** — what was trashed, one row per batch.
 
 Actions: **New page** (title, kind, parent), **Restore from trash**,
-**Watch**, **Archive** (`manage` + `canAdminister`).
+**Watch**, **Archive** and **Lift a page's restrictions**
+(`liftRestrictions`; both `manage` + `canAdminister`). Administrators also
+get a **Page restrictions** tab listing the restricted pages.
+
+Pages hidden from the user by [restrictions](restrictions.md) are left out
+of the tree, the page count and the trash.
 
 State: `space_id`, `key`, `name`, `type`, `owner`, `status`, `pages`,
 `watching`, `trash`.
@@ -55,6 +60,7 @@ Actions:
 | Add to favourites / Watch | `toggleFavourite`, `toggleWatch` | |
 | Suggest an edit | `proposeChange` | for readers who may not edit; see [proposals](proposals.md) |
 | Comment | `addComment` | `comment_quote` (empty: the whole page), `comment_body`; see [comments](comments.md) |
+| More → Restrictions | `setRestrictions` | `view_subjects`, `edit_subjects`; see [restrictions](restrictions.md) |
 | More → Reply / Resolve / Reopen a discussion | `replyComment`, `resolveComment`, `reopenComment` | `thread_id`, `reply_body` |
 | More → Accept / Reject a proposal | `acceptProposal`, `rejectProposal` | editors; `proposal_id`, `decision_note` |
 | More → Compare versions | `compare` | redirects to the diff screen |
@@ -91,7 +97,8 @@ version: reopening the editor shows it.
 State: `page_id`, `space`, `slug`, `title`, `kind`, `version`, `updated_at`,
 `author`, `status`, `labels`, `favourite`, `watching`, `has_draft`,
 `draft_saved_at`, `edit_title`, `body`, `base_version_id`, `message`,
-`children`, `versions`, `current_version_id`, `proposals`, `comments`.
+`children`, `versions`, `current_version_id`, `proposals`, `comments`,
+`restrictions` (`view`, `edit`, `inherited`).
 
 ## Diff — `/screens/wiki-diff?space=KEY&slug=…&from=N&to=M`
 

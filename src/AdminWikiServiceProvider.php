@@ -7,6 +7,7 @@ namespace Dskripchenko\LaravelAdminWiki;
 use Dskripchenko\LaravelAdmin\Plugin\Concerns\RegistersAdminPlugin;
 use Dskripchenko\LaravelAdminWiki\Access\PageAccess;
 use Dskripchenko\LaravelAdminWiki\Content\ContentValidator;
+use Dskripchenko\LaravelAdminWiki\Contracts\GroupResolver;
 use Dskripchenko\LaravelAdminWiki\Contracts\PageUrlGenerator;
 use Dskripchenko\LaravelAdminWiki\Contracts\UserDirectory;
 use Dskripchenko\LaravelAdminWiki\Contracts\WikiAccess;
@@ -17,8 +18,10 @@ use Dskripchenko\LaravelAdminWiki\Macros\MacroExpander;
 use Dskripchenko\LaravelAdminWiki\Macros\MacroRegistry;
 use Dskripchenko\LaravelAdminWiki\Macros\PageLookup;
 use Dskripchenko\LaravelAdminWiki\Rendering\PageRenderer;
+use Dskripchenko\LaravelAdminWiki\Services\PageRestrictions;
 use Dskripchenko\LaravelAdminWiki\Support\Cast;
 use Dskripchenko\LaravelAdminWiki\Support\EloquentUserDirectory;
+use Dskripchenko\LaravelAdminWiki\Support\NoGroups;
 use Dskripchenko\LaravelAdminWiki\Support\PanelUrls;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -53,6 +56,8 @@ final class AdminWikiServiceProvider extends ServiceProvider
 
             return $access;
         });
+        $this->app->scopedIf(GroupResolver::class, NoGroups::class);
+        $this->app->scopedIf(PageRestrictions::class);
         $this->app->scopedIf(PageAccess::class);
         $this->app->scopedIf(PageUrlGenerator::class, PanelUrls::class);
         $this->app->scopedIf(UserDirectory::class, EloquentUserDirectory::class);
@@ -75,6 +80,7 @@ final class AdminWikiServiceProvider extends ServiceProvider
             $app->make(PageUrlGenerator::class),
             $app->make(WikiAccess::class),
             Cast::config('admin-wiki.content.include_depth', 3),
+            $app->make(PageAccess::class),
         ));
 
         $this->registerAdminPlugin(AdminWikiPlugin::class);

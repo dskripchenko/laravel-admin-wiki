@@ -223,5 +223,19 @@
     "Обсуждение не найдено": "Discussion not found",
     "ответов: :count": "replies: :count",
     "Закрыто :date": "Resolved :date",
-    "Аноним": "Anonymous"
+    "Аноним": "Anonymous",
+    "Не больше :max участников в ограничении": "At most :max subjects in a restriction",
+    "Просмотр ограничен: :subjects": "Viewing is restricted to: :subjects",
+    "Просмотр ограничен родительской страницей «:title»: :subjects": "Viewing is restricted by the parent page “:title” to: :subjects",
+    "Правка ограничена: :subjects": "Editing is restricted to: :subjects",
+    "Ограничения": "Restrictions",
+    "Кто может просматривать (пусто — все, кому видно пространство)": "Who may view (empty: everyone who sees the space)",
+    "Кто может править (пусто — все редакторы пространства)": "Who may edit (empty: every editor of the space)",
+    "Ограничения сняты": "Restrictions lifted",
+    "Ограничения сохранены": "Restrictions saved",
+    "Ограничения страниц": "Page restrictions",
+    "Снять ограничения страницы": "Lift a page's restrictions",
+    "В пространстве нет страниц с ограничениями.": "No page in this space is restricted.",
+    "Просмотр": "View",
+    "Правка": "Edit"
 }

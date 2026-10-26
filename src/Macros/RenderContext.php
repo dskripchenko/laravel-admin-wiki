@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dskripchenko\LaravelAdminWiki\Macros;
 
+use Dskripchenko\LaravelAdminWiki\Access\PageAccess;
 use Dskripchenko\LaravelAdminWiki\Contracts\PageUrlGenerator;
 use Dskripchenko\LaravelAdminWiki\Contracts\WikiAccess;
 use Dskripchenko\LaravelAdminWiki\Models\Page;
@@ -26,6 +27,8 @@ final class RenderContext
         public readonly WikiAccess $access,
         public readonly int $maxDepth = 3,
         public readonly array $stack = [],
+        /** The page-level access path; without it only the space is checked. */
+        public readonly ?PageAccess $pageAccess = null,
     ) {}
 
     public function depth(): int
@@ -38,7 +41,7 @@ final class RenderContext
      */
     public function nested(Page $page): self
     {
-        return new self($page, $this->user, $this->pages, $this->urls, $this->access, $this->maxDepth, [...$this->stack, $page->id]);
+        return new self($page, $this->user, $this->pages, $this->urls, $this->access, $this->maxDepth, [...$this->stack, $page->id], $this->pageAccess);
     }
 
     public function isRendering(Page $page): bool
@@ -48,7 +51,9 @@ final class RenderContext
 
     public function canView(Page $page): bool
     {
-        return $this->access->canView($this->user, $page->space);
+        return $this->pageAccess !== null
+            ? $this->pageAccess->canView($this->user, $page)
+            : $this->access->canView($this->user, $page->space);
     }
 
     public function urlOf(Page $page): string
