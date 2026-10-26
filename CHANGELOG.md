@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased] - 0.1.0
+
+### Added
+- **Spaces and the page tree.** Spaces with a key, name, type (project, team,
+  personal, global), description, owner and home page; pages ordered under
+  their parents; move (with cycle protection and cross-space moves that carry
+  the subtree), copy of a page or a subtree, trash of a whole subtree as one
+  batch with restore of that batch, archive flags on pages and spaces.
+- **Markdown and OpenAPI pages.** Markdown is stored as Markdown. OpenAPI
+  pages hold a YAML or JSON document, checked on save: JSON fully, YAML with
+  symfony/yaml when installed, otherwise structurally.
+- **Versions.** Every publish appends an immutable version (number, title,
+  body, author, message, SHA-256 hash); restore writes a new version with an
+  old body. Drafts per user and page.
+- **Optimistic concurrency.** An edit names the version it started from; a
+  stale edit is merged three-way with the current version, and only
+  overlapping changes are refused with both sides and the marked-up merge.
+- **Diff.** Own Myers line diff with word-level segments for changed lines,
+  returned as structured hunks and as unified text.
+- **Macros.** A registry of named (`{{name:arg}}`) and pattern (`GAL-12`)
+  macros; built in: `{{toc}}`, `{{children}}`, `{{include:SPACE/slug}}`.
+- **Labels, favourites, watches, recently viewed.**
+- **Access contract** `WikiAccess` with a SQL scope of visible spaces, and a
+  permissive default.
+- **Events** for indexers: `PageVersionPublished`, `PageMoved`,
+  `PageDeleted`, `PageRestored`, dispatched after commit.
+- **Panel.** Space list; wiki home, space, page and diff screens; edit in a
+  modal with the core's Markdown (or code) field; publish, save draft,
+  restore a version, compare, move, copy, label, archive, trash and restore.

@@ -1,0 +1,107 @@
+# Panel screens
+
+All screens need `admin.wiki.view`. Actions that change something also need
+`admin.wiki.edit` (spaces: `admin.wiki.manage`) and are checked against
+your [`WikiAccess`](access.md) inside the method as well, so hiding a
+button is never the only protection.
+
+Links between screens are built by `PageUrlGenerator` (default
+`PanelUrls`, under `config('admin.path')`); bind your own to point them
+elsewhere.
+
+## Wiki — `/screens/wiki`
+
+In the sidebar. Tabs: the visible spaces, your favourites, recently viewed
+pages. State: `spaces`, `favourites`, `recent`.
+
+## Spaces — resource `wiki-spaces`
+
+The list of visible spaces with key, name, type and archive date; the key
+links to the space screen. Create (the key is validated and upper-cased,
+the creator becomes the owner), edit name, type and description.
+
+## Space — `/screens/wiki-space?space=KEY`
+
+Key, type, owner, page count, status, the description, then tabs:
+
+- **Pages** — the tree as a nested list of links (home and archived pages
+  marked);
+- **Trash** — what was trashed, one row per batch.
+
+Actions: **New page** (title, kind, parent), **Restore from trash**,
+**Watch**, **Archive** (`manage` + `canAdminister`).
+
+State: `space_id`, `key`, `name`, `type`, `owner`, `status`, `pages`,
+`watching`, `trash`.
+
+## Page — `/screens/wiki-page?space=KEY&slug=…`
+
+Without `slug` the space's home page opens. Opening the page records it in
+"recently viewed".
+
+- breadcrumbs (space / ancestors / page);
+- version, date, author, labels, status, your draft;
+- tabs: **Page** (rendered, with a table of contents), **Child pages**,
+  **History** (each version links to its changes).
+
+Actions:
+
+| Action | Method | |
+|---|---|---|
+| Edit | opens the `wiki-edit` modal | title, body (the core's `Markdown` field; `Code` with YAML for OpenAPI pages), message; footer: **Save draft** (`saveDraft`), **Publish** (`publish`) |
+| New child page | `createChild` | |
+| Add to favourites / Watch | `toggleFavourite`, `toggleWatch` | |
+| More → Compare versions | `compare` | redirects to the diff screen |
+| More → Restore a version | `restoreVersion` | |
+| More → Move / Copy | `move`, `copy` | destination: a space root (`space:KEY`) or a page (`page:ID`); move takes a position among siblings, copy a title and "with child pages" |
+| More → Labels | `setLabels` | |
+| More → Archive | `toggleArchive` | |
+| More → Discard draft | `discardDraft` | |
+| More → Move to trash | `trash` | the page with its subtree; redirects to the space |
+
+`publish` takes `page_id`, `body`, `edit_title`, `message` and
+`base_version_id` (the screen state carries them). A stale but mergeable
+edit is published with `extra.merged = true`; a conflicting one answers
+`409`:
+
+```json
+{
+  "success": false,
+  "payload": {
+    "errorKey": "edit_conflict",
+    "message": "The page changed while you were editing it. …",
+    "conflict": {
+      "page_id": 5, "base_version": 3, "current_version": 4, "current_version_id": 17,
+      "base": "…", "theirs": "…", "ours": "…",
+      "merge": {"clean": false, "text": "… <<<<<<< your edit …", "conflicts": [{"base": "…", "ours": "…", "theirs": "…"}]}
+    }
+  }
+}
+```
+
+and the user's draft now holds the marked-up merge, based on the current
+version: reopening the editor shows it.
+
+State: `page_id`, `space`, `slug`, `title`, `kind`, `version`, `updated_at`,
+`author`, `status`, `labels`, `favourite`, `watching`, `has_draft`,
+`draft_saved_at`, `edit_title`, `body`, `base_version_id`, `message`,
+`children`, `versions`.
+
+## Diff — `/screens/wiki-diff?space=KEY&slug=…&from=N&to=M`
+
+A summary, the titles of both versions and the unified diff in a code block.
+The state carries the structured result for a richer view: `added`,
+`removed`, `hunks` (lines with word `segments`), `unified`.
+
+## Known limits of the panel integration
+
+- **No diff component in the panel yet** — the diff is shown as unified
+  text; the structured hunks are in the state for one.
+- **The tree is a list of links.** The core's tree view serves a whole
+  hierarchical resource ordered by label; it cannot be scoped to one space
+  by the page address or ordered by position, and has no drag and drop.
+  Reordering is done with **Move** and a position.
+- **No timed autosave.** Screens have no client-side timer; drafts are saved
+  with **Save draft** (or by your own client calling `saveDraft`).
+- **No presence / soft locks.** Concurrent edits are handled at publish time
+  by the merge.

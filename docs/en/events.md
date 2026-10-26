@@ -1,0 +1,28 @@
+# Events
+
+The pack dispatches events for search indexers, notifications and audit.
+All of them implement `ShouldDispatchAfterCommit`: inside a transaction
+(a host's request-wide transaction included) listeners run only after it
+commits, and never for work that was rolled back.
+
+| Event | When | Payload |
+|---|---|---|
+| `PageVersionPublished` | a page was created, published, restored to an old version or copied | `page`, `version`, `userId` |
+| `PageMoved` | a page got a new parent, position or space | `page`, `fromSpaceId`, `fromParentId`, `pageIds` (the page and all its descendants), `userId` |
+| `PageDeleted` | a page and its subtree went to the trash | `page`, `pageIds`, `userId` |
+| `PageRestored` | a trash batch came back | `page` (the batch root), `pageIds`, `userId` |
+
+Namespace: `Dskripchenko\LaravelAdminWiki\Events`.
+
+An indexer typically:
+
+```php
+Event::listen(PageVersionPublished::class, fn ($e) => SearchIndex::upsert($e->page, $e->version));
+Event::listen(PageMoved::class, fn ($e) => SearchIndex::reindex($e->pageIds));      // breadcrumbs and space changed
+Event::listen(PageDeleted::class, fn ($e) => SearchIndex::remove($e->pageIds));
+Event::listen(PageRestored::class, fn ($e) => SearchIndex::reindex($e->pageIds));
+```
+
+Archiving, labels, favourites and watches dispatch no events in this
+version. To notify watchers, listen to `PageVersionPublished` and ask
+`Engagement::watcherIds($event->page)`.
