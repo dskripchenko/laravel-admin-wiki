@@ -19,6 +19,7 @@ use Dskripchenko\LaravelAdminWiki\Enums\RestrictionType;
 use Dskripchenko\LaravelAdminWiki\Enums\SpaceType;
 use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Models\Space;
+use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesTemplates;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
 use Dskripchenko\LaravelAdminWiki\Services\Engagement;
@@ -36,6 +37,8 @@ use Dskripchenko\LaravelAdminWiki\Services\TreeNode;
  */
 class WikiSpaceScreen extends WikiScreen
 {
+    use HandlesTemplates;
+
     private ?Space $space = null;
 
     private bool $resolved = false;
@@ -130,6 +133,7 @@ class WikiSpaceScreen extends WikiScreen
                     Select::make('page_kind')->title(__('Вид'))->options(PageKind::labels())->default(PageKind::Markdown->value)->required(),
                     Select::make('page_parent')->title(__('Родитель (пусто — корень)'))->options($this->parentOptions($space))->searchable(),
                 ]),
+            ...$this->templateActions($space, $canEdit, $this->parentOptions($space)),
             ModalAction::make(__('Восстановить из корзины'))->withName('restore_page')->method('restorePage')
                 ->permission(Permissions::EDIT)->canSee($canEdit && $trash !== [])->fields([
                     Select::make('trashed_page')->title(__('Страница'))->options($trash)->required(),
@@ -168,6 +172,25 @@ class WikiSpaceScreen extends WikiScreen
         $page = $this->attempt(fn () => app(PageTree::class)->createPage($space, $title, $body, $kind, $parent, $user));
 
         return ['message' => __('Страница создана'), 'redirect_url' => $this->urls()->page($space->key, $page->slug)];
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    public function createFromTemplate(array $state): array
+    {
+        $space = $this->spaceOf($state);
+        $parentId = $state['template_parent'] ?? null;
+        $parent = null;
+        if ($parentId !== null && $parentId !== '') {
+            $parent = $this->visiblePage($parentId);
+            if ($parent === null || $parent->space_id !== $space->id) {
+                throw new ActionFailedException(__('Родительская страница не найдена'));
+            }
+        }
+
+        return $this->createFromTemplateIn($space, $parent, $state);
     }
 
     /**

@@ -38,6 +38,7 @@ and edit every space.
 | `admin.wiki.edit` | create, edit, publish, move, copy, label, archive, trash and restore pages |
 | `admin.wiki.manage` | archive spaces |
 | `admin.wiki.spaces.view` / `.create` / `.update` / `.delete` | the space list |
+| `admin.wiki.templates.view` / `.create` / `.update` / `.delete` | page templates |
 
 The panel permissions say what kind of work a role does; your `WikiAccess`
 says where — per space, in SQL.

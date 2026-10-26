@@ -27,6 +27,7 @@ use Dskripchenko\LaravelAdminWiki\Models\Space;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesComments;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesProposals;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesRestrictions;
+use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesTemplates;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
 use Dskripchenko\LaravelAdminWiki\Rendering\PageRenderer;
@@ -49,6 +50,7 @@ class WikiPageScreen extends WikiScreen
     use HandlesComments;
     use HandlesProposals;
     use HandlesRestrictions;
+    use HandlesTemplates;
 
     private const EDIT_MODAL = 'wiki-edit';
 
@@ -196,6 +198,7 @@ class WikiPageScreen extends WikiScreen
                     Input::make('child_title')->title(__('Заголовок'))->required(),
                     Select::make('child_kind')->title(__('Вид'))->options(PageKind::labels())->default(PageKind::Markdown->value)->required(),
                 ]),
+            ...$this->templateActions($page->space, $this->canEdit($page->space)),
             ...$this->proposeAction($page, $canEdit),
             ...$this->commentAction($page),
             Button::make($engagement->isFavourite($page, $user) ? __('Убрать из избранного') : __('В избранное'))
@@ -352,6 +355,19 @@ class WikiPageScreen extends WikiScreen
         $child = $this->attempt(fn () => app(PageTree::class)->createPage($page->space, self::text($state, 'child_title'), $body, $kind, $page, $user));
 
         return ['message' => __('Страница создана'), 'redirect_url' => $this->urls()->page($page->space->key, $child->slug)];
+    }
+
+    /**
+     * A child page from a template.
+     *
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    public function createFromTemplate(array $state): array
+    {
+        $page = $this->pageOf($state);
+
+        return $this->createFromTemplateIn($page->space, $page, $state);
     }
 
     /**

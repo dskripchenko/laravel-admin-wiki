@@ -11,7 +11,8 @@ namespace Dskripchenko\LaravelAdminWiki;
  * `view` opens the wiki screens; `edit` creates, edits, publishes, moves,
  * copies, labels, trashes and restores pages; `manage` archives spaces and
  * sets their home page. The space list is a resource with the base key
- * `admin.wiki.spaces` (.view, .create, .update, .delete, ...).
+ * `admin.wiki.spaces` (.view, .create, .update, .delete, ...); page templates
+ * are the resource `admin.wiki.templates`.
  */
 final class Permissions
 {
@@ -22,4 +23,6 @@ final class Permissions
     public const MANAGE = 'admin.wiki.manage';
 
     public const SPACES = 'admin.wiki.spaces';
+
+    public const TEMPLATES = 'admin.wiki.templates';
 }

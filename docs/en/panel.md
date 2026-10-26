@@ -20,6 +20,11 @@ The list of visible spaces with key, name, type and archive date; the key
 links to the space screen. Create (the key is validated and upper-cased,
 the creator becomes the owner), edit name, type and description.
 
+## Page templates — resource `wiki-templates`
+
+Global templates and those of the visible spaces; see
+[templates](templates.md).
+
 ## Space — `/screens/wiki-space?space=KEY`
 
 Key, type, owner, page count, status, the description, then tabs:
@@ -28,7 +33,8 @@ Key, type, owner, page count, status, the description, then tabs:
   marked);
 - **Trash** — what was trashed, one row per batch.
 
-Actions: **New page** (title, kind, parent), **Restore from trash**,
+Actions: **New page** (title, kind, parent), **From a template**
+([templates](templates.md), `createFromTemplate`), **Restore from trash**,
 **Watch**, **Archive** and **Lift a page's restrictions**
 (`liftRestrictions`; both `manage` + `canAdminister`). Administrators also
 get a **Page restrictions** tab listing the restricted pages.
@@ -57,6 +63,7 @@ Actions:
 |---|---|---|
 | Edit | opens the `wiki-edit` modal | title, body (the core's `Markdown` field; `Code` with YAML for OpenAPI pages), message; footer: **Save draft** (`saveDraft`), **Publish** (`publish`) |
 | New child page | `createChild` | |
+| From a template | `createFromTemplate` | a child page from a [template](templates.md) |
 | Add to favourites / Watch | `toggleFavourite`, `toggleWatch` | |
 | Suggest an edit | `proposeChange` | for readers who may not edit; see [proposals](proposals.md) |
 | Comment | `addComment` | `comment_quote` (empty: the whole page), `comment_body`; see [comments](comments.md) |

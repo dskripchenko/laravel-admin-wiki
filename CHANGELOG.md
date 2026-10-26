@@ -67,3 +67,9 @@ adheres to [Semantic Versioning](https://semver.org/).
   set; space administrators list and lift restrictions. Event
   `PageRestrictionsChanged` with the affected page ids for search indexes;
   `viewRestrictions()` for storing access with indexed documents.
+- **Page templates.** Global or per space, with a title pattern and
+  `{{ placeholders }}` (`{{ name | Label }}`), built-ins `{{title}}`,
+  `{{date}}`, `{{time}}`, `{{user}}`, `{{space}}`; registered macros are
+  left alone. `PageTemplates` service, the **Page templates** resource
+  (`admin.wiki.templates.*`) and **From a template** on the space and page
+  screens.

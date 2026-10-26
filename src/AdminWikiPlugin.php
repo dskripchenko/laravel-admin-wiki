@@ -9,6 +9,7 @@ use Dskripchenko\LaravelAdmin\Admin;
 use Dskripchenko\LaravelAdmin\Permission\ItemPermission;
 use Dskripchenko\LaravelAdmin\Plugin\AdminPlugin;
 use Dskripchenko\LaravelAdminWiki\Panel\Resources\SpaceResource;
+use Dskripchenko\LaravelAdminWiki\Panel\Resources\TemplateResource;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\WikiDiffScreen;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\WikiHomeScreen;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\WikiPageScreen;
@@ -30,7 +31,7 @@ final class AdminWikiPlugin implements AdminPlugin
 
     public function boot(Admin $admin): void
     {
-        $admin->resources([SpaceResource::class]);
+        $admin->resources([SpaceResource::class, TemplateResource::class]);
         $admin->screen([WikiHomeScreen::class, WikiSpaceScreen::class, WikiPageScreen::class, WikiDiffScreen::class]);
 
         // The space, page and diff screens are reached by links with a query
@@ -48,6 +49,10 @@ final class AdminWikiPlugin implements AdminPlugin
             ->addPermission(Permissions::SPACES.'.view', 'Вики: список пространств')
             ->addPermission(Permissions::SPACES.'.create', 'Вики: создание пространств')
             ->addPermission(Permissions::SPACES.'.update', 'Вики: изменение пространств')
-            ->addPermission(Permissions::SPACES.'.delete', 'Вики: удаление пространств'));
+            ->addPermission(Permissions::SPACES.'.delete', 'Вики: удаление пространств')
+            ->addPermission(Permissions::TEMPLATES.'.view', 'Вики: шаблоны страниц')
+            ->addPermission(Permissions::TEMPLATES.'.create', 'Вики: создание шаблонов')
+            ->addPermission(Permissions::TEMPLATES.'.update', 'Вики: изменение шаблонов')
+            ->addPermission(Permissions::TEMPLATES.'.delete', 'Вики: удаление шаблонов'));
     }
 }
