@@ -291,7 +291,7 @@ class WikiSpaceScreen extends WikiScreen
         }
         $lines = ['| '.__('Страница').' | '.__('Удалена').' |', '|---|---|'];
         foreach ($rows as $row) {
-            $lines[] = '| '.Markdown::escape($row['title']).' | '.substr((string) $row['deleted_at'], 0, 16).' |';
+            $lines[] = '| '.Markdown::cell($row['title']).' | '.substr((string) $row['deleted_at'], 0, 16).' |';
         }
 
         return implode("\n", $lines);

@@ -88,8 +88,8 @@ class WikiHomeScreen extends WikiScreen
         $types = SpaceType::labels();
         $lines = ['| '.__('Ключ').' | '.__('Пространство').' | '.__('Тип').' |', '|---|---|---|'];
         foreach ($state['spaces'] as $space) {
-            $lines[] = '| '.$space['key'].' | '.Markdown::link($space['name'], $space['url'])
-                .($space['archived'] ? ' *('.__('в архиве').')*' : '').' | '.Markdown::escape(Cast::string(__($types[$space['type']] ?? $space['type']))).' |';
+            $lines[] = '| '.$space['key'].' | '.Markdown::cell(Markdown::link($space['name'], $space['url']))
+                .($space['archived'] ? ' *('.__('в архиве').')*' : '').' | '.Markdown::cell(Cast::string(__($types[$space['type']] ?? $space['type']))).' |';
         }
 
         return implode("\n", $lines);

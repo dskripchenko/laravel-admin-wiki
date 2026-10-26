@@ -45,7 +45,7 @@ final class MacroTest extends TestCase
             '- [Getting started](#getting-started)',
             '  - [Install it](#install-it)',
             '- [Getting started](#getting-started-1)',
-            '- [Привет, мир\!](#привет-мир)',
+            '- [Привет, мир!](#привет-мир)',
         ]), $out);
         $this->assertStringContainsString("```\n## not a heading\n```", $out);
     }
@@ -58,7 +58,7 @@ final class MacroTest extends TestCase
 
         $out = $this->expand("Children:\n{{children}}", $parent);
 
-        $this->assertSame("Children:\n- [Auth \\[v2\\]](/admin/screens/wiki-page?space=DOCS&slug=auth)\n- [Errors](/admin/screens/wiki-page?space=DOCS&slug=errors)", $out);
+        $this->assertSame("Children:\n- [Auth ［v2］](/admin/screens/wiki-page?space=DOCS&slug=auth)\n- [Errors](/admin/screens/wiki-page?space=DOCS&slug=errors)", $out);
     }
 
     public function test_include_expands_nested_pages_and_stops_cycles_and_depth(): void

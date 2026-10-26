@@ -599,8 +599,8 @@ class WikiPageScreen extends WikiScreen
             $diff = $v['number'] > 1
                 ? Markdown::link((string) __('изменения'), $this->urls()->diff($page->space->key, $page->slug, $v['number'] - 1, $v['number']))
                 : '';
-            $rows[] = '| v'.$v['number'].' | '.substr((string) $v['created_at'], 0, 16).' | '.Markdown::escape((string) $v['author'])
-                .' | '.Markdown::escape($v['message']).' | '.$diff.' |';
+            $rows[] = '| v'.$v['number'].' | '.substr((string) $v['created_at'], 0, 16).' | '.Markdown::cell((string) $v['author'])
+                .' | '.Markdown::cell($v['message']).' | '.$diff.' |';
         }
 
         return implode("\n", $rows);

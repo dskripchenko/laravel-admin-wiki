@@ -10,18 +10,34 @@ namespace Dskripchenko\LaravelAdminWiki\Rendering;
 final class Markdown
 {
     /**
-     * Escapes the characters that would turn text into markup.
+     * Makes data safe to drop into running Markdown text.
+     *
+     * The panel's renderer (@dskripchenko/ui) escapes HTML itself but knows
+     * no backslash escapes, so a backslash would show up verbatim. Only what
+     * would break the structure is changed: line breaks become spaces.
      */
     public static function escape(string $text): string
     {
-        $text = str_replace(["\r", "\n"], ' ', $text);
-
-        return (string) preg_replace('/([\\\\`*_{}\[\]()<>#+|!~])/', '\\\\$1', $text);
+        return trim((string) preg_replace('/\s*[\r\n]+\s*/', ' ', $text));
     }
 
+    /**
+     * A table cell: the renderer does understand `\|` there.
+     */
+    public static function cell(string $text): string
+    {
+        return str_replace('|', '\\|', self::escape($text));
+    }
+
+    /**
+     * A link. Square brackets in the text would end it early, so they are
+     * swapped for their full-width forms.
+     */
     public static function link(string $text, string $url): string
     {
-        return '['.self::escape($text).']('.str_replace([' ', '(', ')'], ['%20', '%28', '%29'], $url).')';
+        $text = str_replace(['[', ']'], ['［', '］'], self::escape($text));
+
+        return '['.($text === '' ? $url : $text).']('.str_replace([' ', '(', ')'], ['%20', '%28', '%29'], $url).')';
     }
 
     /**
