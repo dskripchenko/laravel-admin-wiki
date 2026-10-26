@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dskripchenko\LaravelAdminWiki;
 
 use Dskripchenko\LaravelAdmin\Plugin\Concerns\RegistersAdminPlugin;
+use Dskripchenko\LaravelAdminWiki\Access\PageAccess;
 use Dskripchenko\LaravelAdminWiki\Content\ContentValidator;
 use Dskripchenko\LaravelAdminWiki\Contracts\PageUrlGenerator;
 use Dskripchenko\LaravelAdminWiki\Contracts\UserDirectory;
@@ -52,6 +53,7 @@ final class AdminWikiServiceProvider extends ServiceProvider
 
             return $access;
         });
+        $this->app->scopedIf(PageAccess::class);
         $this->app->scopedIf(PageUrlGenerator::class, PanelUrls::class);
         $this->app->scopedIf(UserDirectory::class, EloquentUserDirectory::class);
         $this->app->scopedIf(PageLookup::class, EloquentPageLookup::class);

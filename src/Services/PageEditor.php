@@ -39,11 +39,12 @@ class PageEditor
 
     /**
      * @param  int|null  $baseVersionId  the version the edit started from; null skips the check
+     * @param  bool  $keepDraft  leave the user's draft alone: the published text is not theirs (an accepted proposal)
      *
      * @throws EditConflict
      * @throws WikiException
      */
-    public function publish(Page $page, string $body, ?string $title = null, ?int $baseVersionId = null, ?Authenticatable $user = null, string $message = ''): PublishResult
+    public function publish(Page $page, string $body, ?string $title = null, ?int $baseVersionId = null, ?Authenticatable $user = null, string $message = '', bool $keepDraft = false): PublishResult
     {
         if ($page->trashed()) {
             throw new WikiException('Страница в корзине');
@@ -51,7 +52,7 @@ class PageEditor
         $this->validator->validate($page->kind, $body);
         $title = self::title($title ?? $page->title);
 
-        return DB::transaction(function () use ($page, $body, $title, $baseVersionId, $user, $message): PublishResult {
+        return DB::transaction(function () use ($page, $body, $title, $baseVersionId, $user, $message, $keepDraft): PublishResult {
             // Serialises concurrent publishes of one page where the database
             // supports row locks; the unique (page_id, number) index is the
             // backstop elsewhere.
@@ -77,7 +78,9 @@ class PageEditor
             }
 
             if ($current !== null && $current->body === $body && $current->title === $title) {
-                $this->deleteDraft($page, $user);
+                if (! $keepDraft) {
+                    $this->deleteDraft($page, $user);
+                }
 
                 return new PublishResult($current, false, $merged);
             }
@@ -85,7 +88,9 @@ class PageEditor
             $version = $this->append($locked, $title, $body, $user, $message);
             $page->setRawAttributes($locked->getAttributes(), true);
             $page->setRelation('currentVersion', $version);
-            $this->deleteDraft($page, $user);
+            if (! $keepDraft) {
+                $this->deleteDraft($page, $user);
+            }
 
             return new PublishResult($version, true, $merged);
         });

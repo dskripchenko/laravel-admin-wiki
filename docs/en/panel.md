@@ -42,7 +42,8 @@ Without `slug` the space's home page opens. Opening the page records it in
 - breadcrumbs (space / ancestors / page);
 - version, date, author, labels, status, your draft;
 - tabs: **Page** (rendered, with a table of contents), **Child pages**,
-  **History** (each version links to its changes).
+  **History** (each version links to its changes), **Proposals** (open
+  change proposals with their diffs).
 
 Actions:
 
@@ -51,6 +52,8 @@ Actions:
 | Edit | opens the `wiki-edit` modal | title, body (the core's `Markdown` field; `Code` with YAML for OpenAPI pages), message; footer: **Save draft** (`saveDraft`), **Publish** (`publish`) |
 | New child page | `createChild` | |
 | Add to favourites / Watch | `toggleFavourite`, `toggleWatch` | |
+| Suggest an edit | `proposeChange` | for readers who may not edit; see [proposals](proposals.md) |
+| More → Accept / Reject a proposal | `acceptProposal`, `rejectProposal` | editors; `proposal_id`, `decision_note` |
 | More → Compare versions | `compare` | redirects to the diff screen |
 | More → Restore a version | `restoreVersion` | |
 | More → Move / Copy | `move`, `copy` | destination: a space root (`space:KEY`) or a page (`page:ID`); move takes a position among siblings, copy a title and "with child pages" |
@@ -85,7 +88,7 @@ version: reopening the editor shows it.
 State: `page_id`, `space`, `slug`, `title`, `kind`, `version`, `updated_at`,
 `author`, `status`, `labels`, `favourite`, `watching`, `has_draft`,
 `draft_saved_at`, `edit_title`, `body`, `base_version_id`, `message`,
-`children`, `versions`.
+`children`, `versions`, `current_version_id`, `proposals`.
 
 ## Diff — `/screens/wiki-diff?space=KEY&slug=…&from=N&to=M`
 

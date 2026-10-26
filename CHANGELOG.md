@@ -33,3 +33,18 @@ adheres to [Semantic Versioning](https://semver.org/).
 - **Panel.** Space list; wiki home, space, page and diff screens; edit in a
   modal with the core's Markdown (or code) field; publish, save draft,
   restore a version, compare, move, copy, label, archive, trash and restore.
+- **Change proposals.** One mechanism for edits suggested by readers
+  without the right to edit, by language models and by a git import: the
+  proposed body and title against a base version, source (`user`, `llm`,
+  `git`), rationale, links, author and status (`open`, `accepted`,
+  `rejected`, `superseded`). A new proposal supersedes the open ones of the
+  same page, source and author. Accepting publishes as the accepting user,
+  merged three-way when the page moved on; a conflict is refused with
+  `ProposalConflict` and the proposal stays open. Events
+  `ChangeProposalSubmitted`, `ChangeProposalAccepted`,
+  `ChangeProposalRejected`. Panel: **Suggest an edit** for readers, a
+  **Proposals** tab with diffs, accept and reject for editors.
+- **`Access\PageAccess`** — the single access path for a page (WikiAccess
+  plus the pack's narrower rules), and the optional `ContributionAccess`
+  (`canPropose`, `canComment`) a host may implement next to `WikiAccess`.
+- `PageEditor::publish()` takes `keepDraft` to leave the user's draft alone.

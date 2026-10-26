@@ -11,6 +11,9 @@ commits, and never for work that was rolled back.
 | `PageMoved` | a page got a new parent, position or space | `page`, `fromSpaceId`, `fromParentId`, `pageIds` (the page and all its descendants), `userId` |
 | `PageDeleted` | a page and its subtree went to the trash | `page`, `pageIds`, `userId` |
 | `PageRestored` | a trash batch came back | `page` (the batch root), `pageIds`, `userId` |
+| `ChangeProposalSubmitted` | a [change proposal](proposals.md) was recorded | `proposal`, `supersededIds` |
+| `ChangeProposalAccepted` | a proposal was published | `proposal`, `version`, `userId` |
+| `ChangeProposalRejected` | a proposal was declined | `proposal`, `userId` |
 
 Namespace: `Dskripchenko\LaravelAdminWiki\Events`.
 

@@ -21,7 +21,7 @@ use Dskripchenko\LaravelAdminWiki\Tests\TestCase;
 final class ScreenMethodGuardTest extends TestCase
 {
     /** Methods a reader may call: personal state and navigation. */
-    private const READER = ['compare', 'toggleFavourite', 'toggleWatch', 'discardDraft'];
+    private const READER = ['compare', 'toggleFavourite', 'toggleWatch', 'discardDraft', 'proposeChange'];
 
     protected function defineAdditionalEnvironment($app): void
     {

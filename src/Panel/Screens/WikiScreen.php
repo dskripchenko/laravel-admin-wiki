@@ -7,6 +7,7 @@ namespace Dskripchenko\LaravelAdminWiki\Panel\Screens;
 use Dskripchenko\LaravelAdmin\Permission\PermissionCheck;
 use Dskripchenko\LaravelAdmin\Resource\ActionFailedException;
 use Dskripchenko\LaravelAdmin\Screen\Screen;
+use Dskripchenko\LaravelAdminWiki\Access\PageAccess;
 use Dskripchenko\LaravelAdminWiki\Contracts\PageUrlGenerator;
 use Dskripchenko\LaravelAdminWiki\Contracts\WikiAccess;
 use Dskripchenko\LaravelAdminWiki\Exceptions\WikiException;
@@ -42,6 +43,14 @@ abstract class WikiScreen extends Screen
         return app(WikiAccess::class);
     }
 
+    /**
+     * The access path for pages: WikiAccess plus the pack's narrower rules.
+     */
+    protected function pageAccess(): PageAccess
+    {
+        return app(PageAccess::class);
+    }
+
     protected function urls(): PageUrlGenerator
     {
         return app(PageUrlGenerator::class);
@@ -49,7 +58,7 @@ abstract class WikiScreen extends Screen
 
     protected function canEdit(Space|Page $target): bool
     {
-        return PermissionCheck::allows(Permissions::EDIT) && $this->access()->canEdit($this->user(), $target);
+        return PermissionCheck::allows(Permissions::EDIT) && $this->pageAccess()->canEdit($this->user(), $target);
     }
 
     protected function assertCanEdit(Space|Page $target): Authenticatable

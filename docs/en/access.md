@@ -44,6 +44,41 @@ Where it applies:
 | `{{include}}`, `{{children:…}}` | `canView` of the referenced page's space, for the reader |
 | favourites, recently viewed | visible pages only |
 
+## Proposals and comments
+
+Suggesting an edit ([change proposals](proposals.md)) and commenting
+([inline comments](comments.md)) need a signed-in user who may view the
+page. By default that is all. To narrow it, implement the optional
+`ContributionAccess` on the same class as your `WikiAccess`:
+
+```php
+namespace Dskripchenko\LaravelAdminWiki\Contracts;
+
+interface ContributionAccess
+{
+    public function canPropose(?Authenticatable $user, Page $page): bool;
+
+    public function canComment(?Authenticatable $user, Page $page): bool;
+}
+```
+
+The pack still checks viewing first, so these methods can only narrow.
+`PermissiveAccess` implements it with "every signed-in user".
+
+## The access path for pages
+
+The pack asks one class, `Access\PageAccess`, about a page: your
+`WikiAccess` for the space, then its own narrower rules — the page's
+[restrictions](restrictions.md) and `ContributionAccess`. Use it in your
+own code when you show wiki pages:
+
+```php
+app(PageAccess::class)->canView($user, $page);
+app(PageAccess::class)->canEdit($user, $page);
+app(PageAccess::class)->canPropose($user, $page);
+app(PageAccess::class)->canComment($user, $page);
+```
+
 ## Binding your implementation
 
 ```php

@@ -24,6 +24,7 @@ use Dskripchenko\LaravelAdminWiki\Exceptions\EditConflict;
 use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Models\PageVersion;
 use Dskripchenko\LaravelAdminWiki\Models\Space;
+use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesProposals;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
 use Dskripchenko\LaravelAdminWiki\Rendering\PageRenderer;
@@ -43,6 +44,8 @@ use Illuminate\Http\JsonResponse;
  */
 class WikiPageScreen extends WikiScreen
 {
+    use HandlesProposals;
+
     private const EDIT_MODAL = 'wiki-edit';
 
     private ?Page $page = null;
@@ -107,6 +110,7 @@ class WikiPageScreen extends WikiScreen
             'edit_title' => $draft->title ?? $page->title,
             'body' => $draft->body ?? $page->body(),
             'base_version_id' => $draft->base_version_id ?? $page->current_version_id,
+            'current_version_id' => $page->current_version_id,
             'message' => '',
             'children' => array_map(fn (Page $child): array => [
                 'id' => $child->id,
@@ -115,6 +119,7 @@ class WikiPageScreen extends WikiScreen
                 'url' => $this->urls()->page($page->space->key, $child->slug),
             ], $page->children()->get()->all()),
             'versions' => $versions,
+            'proposals' => $this->proposalState($page),
         ];
     }
 
@@ -143,6 +148,7 @@ class WikiPageScreen extends WikiScreen
                 ],
                 __('Подстраницы') => [Layout::markdown(fn (): string => $this->childrenList($page))],
                 __('История') => [Layout::markdown(fn (): string => $this->history($page))],
+                __('Предложения (:count)', ['count' => count($this->openProposals($page))]) => $this->proposalsTab($page),
             ]),
         ];
 
@@ -182,6 +188,7 @@ class WikiPageScreen extends WikiScreen
                     Input::make('child_title')->title(__('Заголовок'))->required(),
                     Select::make('child_kind')->title(__('Вид'))->options(PageKind::labels())->default(PageKind::Markdown->value)->required(),
                 ]),
+            ...$this->proposeAction($page, $canEdit),
             Button::make($engagement->isFavourite($page, $user) ? __('Убрать из избранного') : __('В избранное'))
                 ->withName('favourite')->method('toggleFavourite')->icon('star'),
             Button::make($engagement->isWatching($page, $user) ? __('Не следить') : __('Следить'))
@@ -193,6 +200,7 @@ class WikiPageScreen extends WikiScreen
                     Select::make('compare_to')->title(__('Новая версия'))->options($this->versionOptions($page))
                         ->default($page->currentVersion->number ?? 1)->required(),
                 ]),
+                ...$this->decideProposalActions($page, $canEdit),
                 ModalAction::make(__('Восстановить версию'))->withName('restore_version')->method('restoreVersion')
                     ->permission(Permissions::EDIT)->canSee($canEdit)->fields([
                         Select::make('restore_number')->title(__('Версия'))->options($this->versionOptions($page))->required(),
@@ -477,7 +485,7 @@ class WikiPageScreen extends WikiScreen
     /**
      * @param  array<string, mixed>  $state
      */
-    private function pageOf(array $state): Page
+    protected function pageOf(array $state): Page
     {
         $page = $this->visiblePage($state['page_id'] ?? null);
         if ($page === null) {
@@ -609,7 +617,7 @@ class WikiPageScreen extends WikiScreen
     /**
      * @param  array<string, mixed>  $state
      */
-    private static function text(array $state, string $key): string
+    protected static function text(array $state, string $key): string
     {
         return Cast::string($state[$key] ?? '');
     }
