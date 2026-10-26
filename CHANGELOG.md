@@ -73,3 +73,16 @@ adheres to [Semantic Versioning](https://semver.org/).
   left alone. `PageTemplates` service, the **Page templates** resource
   (`admin.wiki.templates.*`) and **From a template** on the space and page
   screens.
+- **Review and freshness.** Page status `draft`, `in_review`, `published`,
+  `outdated`; per space `review_required`, `review_rule` (`all`/`any`) and
+  `freshness_days`. Under review an edit of a published page becomes the
+  pending version while the published one stays current; reviewers approve
+  or ask for changes; approval publishes it (or, with
+  `review.auto_publish` off, waits for `PageReviews::publishApproved()`).
+  `wiki:mark-outdated` marks stale pages; a confirmation or a new version
+  renews them. Events `PageStatusChanged`, `PageVersionDrafted`,
+  `ReviewRequested`, `ReviewVoteCast`, `ReviewCompleted` — no process engine
+  required. Panel: status badge, **Review** tab with the pending diff and
+  votes, **Send for review**, **Approve**, **Changes needed**, **Withdraw**,
+  **Confirm it is current**; unpublished versions are shown to editors and
+  reviewers only.

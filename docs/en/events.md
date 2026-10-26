@@ -7,7 +7,10 @@ commits, and never for work that was rolled back.
 
 | Event | When | Payload |
 |---|---|---|
-| `PageVersionPublished` | a page was created, published, restored to an old version or copied | `page`, `version`, `userId` |
+| `PageVersionPublished` | a version became current: a page was created, published, restored, copied, or a pending version was approved | `page`, `version`, `userId` |
+| `PageVersionDrafted` | under [review](review.md), an edit became the pending version (the published one stays current) | `page`, `version`, `userId` |
+| `PageStatusChanged` | the page's status moved (`draft`, `in_review`, `published`, `outdated`) | `page`, `from`, `to`, `userId` |
+| `ReviewRequested` / `ReviewVoteCast` / `ReviewCompleted` | a review was requested, voted on, completed | `review` (+ `vote`, `published`) |
 | `PageMoved` | a page got a new parent, position or space | `page`, `fromSpaceId`, `fromParentId`, `pageIds` (the page and all its descendants), `userId` |
 | `PageDeleted` | a page and its subtree went to the trash | `page`, `pageIds`, `userId` |
 | `PageRestored` | a trash batch came back | `page` (the batch root), `pageIds`, `userId` |

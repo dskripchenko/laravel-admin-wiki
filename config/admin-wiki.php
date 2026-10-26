@@ -55,6 +55,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Review
+    |--------------------------------------------------------------------------
+    | auto_publish — publish a version as soon as its reviewers approve it.
+    |   Turn it off to publish from your own process (a process engine, a
+    |   schedule) with PageReviews::publishApproved() on ReviewCompleted.
+    */
+    'review' => [
+        'auto_publish' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Panel
     |--------------------------------------------------------------------------
     | recent_limit — entries in "recently viewed"; versions_limit — the

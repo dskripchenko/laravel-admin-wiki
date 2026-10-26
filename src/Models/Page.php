@@ -6,6 +6,7 @@ namespace Dskripchenko\LaravelAdminWiki\Models;
 
 use Carbon\CarbonInterface;
 use Dskripchenko\LaravelAdminWiki\Enums\PageKind;
+use Dskripchenko\LaravelAdminWiki\Enums\PageStatus;
 use Dskripchenko\LaravelAdminWiki\Services\PageRestrictions;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,12 +28,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $updated_by
  * @property CarbonInterface|null $archived_at
  * @property string|null $trash_batch
+ * @property PageStatus $status
+ * @property int|null $pending_version_id
+ * @property CarbonInterface|null $verified_at
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property CarbonInterface|null $deleted_at
  * @property-read Space $space
  * @property-read Page|null $parent
  * @property-read PageVersion|null $currentVersion
+ * @property-read PageVersion|null $pendingVersion
  */
 class Page extends Model
 {
@@ -49,6 +54,13 @@ class Page extends Model
         'current_version_id' => 'integer',
         'kind' => PageKind::class,
         'archived_at' => 'datetime',
+        'status' => PageStatus::class,
+        'pending_version_id' => 'integer',
+        'verified_at' => 'datetime',
+    ];
+
+    protected $attributes = [
+        'status' => 'published',
     ];
 
     /** @return BelongsTo<Space, $this> */
@@ -79,6 +91,16 @@ class Page extends Model
     public function currentVersion(): BelongsTo
     {
         return $this->belongsTo(PageVersion::class, 'current_version_id');
+    }
+
+    /**
+     * The version waiting for approval, when the space requires review.
+     *
+     * @return BelongsTo<PageVersion, $this>
+     */
+    public function pendingVersion(): BelongsTo
+    {
+        return $this->belongsTo(PageVersion::class, 'pending_version_id');
     }
 
     /** @return HasMany<PageLabel, $this> */

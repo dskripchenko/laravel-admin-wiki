@@ -15,5 +15,7 @@ final class PublishResult
         public readonly bool $created,
         /** True when the edit was based on an older version and merged cleanly. */
         public readonly bool $merged,
+        /** True when the version waits for approval and the published one stays current. */
+        public readonly bool $pending = false,
     ) {}
 }

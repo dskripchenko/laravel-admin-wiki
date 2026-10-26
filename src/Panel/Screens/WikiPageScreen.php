@@ -20,6 +20,7 @@ use Dskripchenko\LaravelAdmin\Layout\Layout;
 use Dskripchenko\LaravelAdmin\Resource\ActionFailedException;
 use Dskripchenko\LaravelAdminWiki\Contracts\UserDirectory;
 use Dskripchenko\LaravelAdminWiki\Enums\PageKind;
+use Dskripchenko\LaravelAdminWiki\Enums\PageStatus;
 use Dskripchenko\LaravelAdminWiki\Exceptions\EditConflict;
 use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Models\PageVersion;
@@ -27,6 +28,7 @@ use Dskripchenko\LaravelAdminWiki\Models\Space;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesComments;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesProposals;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesRestrictions;
+use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesReview;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesTemplates;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
@@ -50,6 +52,7 @@ class WikiPageScreen extends WikiScreen
     use HandlesComments;
     use HandlesProposals;
     use HandlesRestrictions;
+    use HandlesReview;
     use HandlesTemplates;
 
     private const EDIT_MODAL = 'wiki-edit';
@@ -112,10 +115,11 @@ class WikiPageScreen extends WikiScreen
             'has_draft' => $draft !== null,
             'draft_saved_at' => self::datetime($draft?->updated_at),
             // The edit form opens on the user's draft when there is one, and
-            // remembers the version that draft started from.
-            'edit_title' => $draft->title ?? $page->title,
-            'body' => $draft->body ?? $page->body(),
-            'base_version_id' => $draft->base_version_id ?? $page->current_version_id,
+            // remembers the version that draft started from; otherwise on
+            // the version waiting for approval, or the current one.
+            'edit_title' => $draft->title ?? $this->headVersion($page)->title ?? $page->title,
+            'body' => $draft->body ?? $this->headVersion($page)->body ?? '',
+            'base_version_id' => $draft->base_version_id ?? $this->headVersion($page)->id ?? null,
             'current_version_id' => $page->current_version_id,
             'message' => '',
             'children' => array_map(fn (Page $child): array => [
@@ -128,6 +132,7 @@ class WikiPageScreen extends WikiScreen
             'proposals' => $this->proposalState($page),
             'comments' => $this->commentState($page),
             'restrictions' => $this->restrictionState($page),
+            ...$this->reviewState($page),
         ];
     }
 
@@ -148,6 +153,9 @@ class WikiPageScreen extends WikiScreen
                 BadgeEntry::make('status')->label(__('Статус'))
                     ->colors(['current' => 'success', 'archived' => 'warning'])
                     ->labels(['current' => 'Актуальна', 'archived' => 'В архиве']),
+                BadgeEntry::make('page_status')->label(__('Согласование'))
+                    ->colors(['draft' => 'warning', 'in_review' => 'info', 'published' => 'success', 'outdated' => 'danger'])
+                    ->labels(PageStatus::labels()),
                 TextEntry::make('draft_saved_at')->label(__('Ваш черновик'))->asDateTime(),
             ])->layout('grid'),
             ...$this->notes($page),
@@ -159,6 +167,7 @@ class WikiPageScreen extends WikiScreen
                 __('История') => [Layout::markdown(fn (): string => $this->history($page))],
                 __('Комментарии (:count)', ['count' => $this->openThreadCount($page)]) => $this->commentsTab($page),
                 __('Предложения (:count)', ['count' => count($this->openProposals($page))]) => $this->proposalsTab($page),
+                ...($this->hasReviewTab($page) ? [__('Согласование') => $this->reviewTab($page)] : []),
             ]),
         ];
 
@@ -198,6 +207,7 @@ class WikiPageScreen extends WikiScreen
                     Input::make('child_title')->title(__('Заголовок'))->required(),
                     Select::make('child_kind')->title(__('Вид'))->options(PageKind::labels())->default(PageKind::Markdown->value)->required(),
                 ]),
+            ...$this->reviewActions($page, $canEdit),
             ...$this->templateActions($page->space, $this->canEdit($page->space)),
             ...$this->proposeAction($page, $canEdit),
             ...$this->commentAction($page),
@@ -215,6 +225,7 @@ class WikiPageScreen extends WikiScreen
                 ...$this->decideProposalActions($page, $canEdit),
                 ...$this->threadActions($page),
                 ...$this->restrictionActions($page, $canEdit),
+                ...$this->reviewMenuActions($page, $canEdit),
                 ModalAction::make(__('Восстановить версию'))->withName('restore_version')->method('restoreVersion')
                     ->permission(Permissions::EDIT)->canSee($canEdit)->fields([
                         Select::make('restore_number')->title(__('Версия'))->options($this->versionOptions($page))->required(),
@@ -576,12 +587,18 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
-     * @return list<array{number: int, title: string, author: string|null, message: string, created_at: string|null}>
+     * Versions newer than the current one were never published (they wait
+     * for approval or were replaced before it): only editors see them.
+     *
+     * @return list<array{number: int, title: string, author: string|null, message: string, created_at: string|null, published: bool}>
      */
     private function versions(Page $page): array
     {
         $limit = max(1, Cast::config('admin-wiki.panel.versions_limit', 50));
-        $versions = PageVersion::query()->where('page_id', $page->id)->orderByDesc('number')->limit($limit)
+        $current = $page->currentVersion->number ?? 0;
+        $versions = PageVersion::query()->where('page_id', $page->id)
+            ->when(! $this->mayReadPending($page), static fn ($q) => $q->where('number', '<=', $current))
+            ->orderByDesc('number')->limit($limit)
             ->get(['id', 'number', 'title', 'author_id', 'message', 'created_at']);
         $names = app(UserDirectory::class)->names(Cast::strings($versions->pluck('author_id')));
 
@@ -591,6 +608,7 @@ class WikiPageScreen extends WikiScreen
             'author' => $v->author_id === null ? null : ($names[$v->author_id] ?? $v->author_id),
             'message' => $v->message,
             'created_at' => self::datetime($v->created_at),
+            'published' => $v->number <= $current,
         ])->all());
     }
 
@@ -619,7 +637,7 @@ class WikiPageScreen extends WikiScreen
     private function notes(Page $page): array
     {
         $out = [];
-        foreach ([$this->restrictionNote($page)] as $note) {
+        foreach ([$this->reviewNote($page), $this->restrictionNote($page)] as $note) {
             if ($note !== '') {
                 $out[] = Layout::markdown($note);
             }
@@ -656,7 +674,7 @@ class WikiPageScreen extends WikiScreen
             $diff = $v['number'] > 1
                 ? Markdown::link((string) __('изменения'), $this->urls()->diff($page->space->key, $page->slug, $v['number'] - 1, $v['number']))
                 : '';
-            $rows[] = '| v'.$v['number'].' | '.substr((string) $v['created_at'], 0, 16).' | '.Markdown::cell((string) $v['author'])
+            $rows[] = '| v'.$v['number'].($v['published'] ? '' : ' · *'.__('не опубликована').'*').' | '.substr((string) $v['created_at'], 0, 16).' | '.Markdown::cell((string) $v['author'])
                 .' | '.Markdown::cell($v['message']).' | '.$diff.' |';
         }
 

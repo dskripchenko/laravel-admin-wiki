@@ -11,6 +11,9 @@ use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Models\PageVersion;
 use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
 use Dskripchenko\LaravelAdminWiki\Services\PageEditor;
+use Dskripchenko\LaravelAdminWiki\Services\PageReviews;
+use Dskripchenko\LaravelAdminWiki\Support\Cast;
+use Dskripchenko\LaravelAdminWiki\Support\UserKey;
 
 /**
  * Changes between two versions:
@@ -100,6 +103,18 @@ class WikiDiffScreen extends WikiScreen
     }
 
     /**
+     * Whether the user reviews the page's version waiting for approval.
+     */
+    private function reviews(Page $page): bool
+    {
+        $user = $this->user();
+        $review = app(PageReviews::class)->latest($page);
+
+        return $user !== null && $review !== null && $review->isOpen()
+            && in_array(UserKey::of($user), PageReviews::reviewerIds($review), true);
+    }
+
+    /**
      * @return array{page: Page, from: PageVersion, to: PageVersion, diff: DiffResult}|null
      */
     private function load(): ?array
@@ -117,6 +132,11 @@ class WikiDiffScreen extends WikiScreen
         }
         $page->setRelation('space', $space);
         if (! $this->pageAccess()->canView($this->user(), $page)) {
+            return null;
+        }
+        // Versions newer than the current one wait for approval: editors only.
+        $current = Cast::int(PageVersion::query()->whereKey($page->current_version_id)->value('number'));
+        if (max((int) $from, (int) $to) > $current && ! $this->canEdit($page) && ! $this->reviews($page)) {
             return null;
         }
         $versions = PageVersion::query()->where('page_id', $page->id)->whereIn('number', [(int) $from, (int) $to])->get()->keyBy('number');

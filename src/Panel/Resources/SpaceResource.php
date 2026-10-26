@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Dskripchenko\LaravelAdminWiki\Panel\Resources;
 
 use Dskripchenko\LaravelAdmin\Field\Input;
+use Dskripchenko\LaravelAdmin\Field\Number;
 use Dskripchenko\LaravelAdmin\Field\Select;
+use Dskripchenko\LaravelAdmin\Field\Switcher;
 use Dskripchenko\LaravelAdmin\Field\Textarea;
 use Dskripchenko\LaravelAdmin\Filter\OptionsFilter;
 use Dskripchenko\LaravelAdmin\Resource\Resource;
 use Dskripchenko\LaravelAdmin\Table\TableColumn;
 use Dskripchenko\LaravelAdminWiki\Contracts\PageUrlGenerator;
 use Dskripchenko\LaravelAdminWiki\Contracts\WikiAccess;
+use Dskripchenko\LaravelAdminWiki\Enums\ReviewRule;
 use Dskripchenko\LaravelAdminWiki\Enums\SpaceType;
 use Dskripchenko\LaravelAdminWiki\Exceptions\WikiException;
 use Dskripchenko\LaravelAdminWiki\Models\Space;
@@ -70,6 +73,11 @@ class SpaceResource extends Resource
             Select::make('type')->title(__('Тип'))->options(SpaceType::labels())->default(SpaceType::Team->value)->required()
                 ->rules(['required', 'in:'.implode(',', array_keys(SpaceType::labels()))]),
             Textarea::make('description')->title(__('Описание (Markdown)'))->rules(['nullable', 'string', 'max:10000']),
+            Switcher::make('review_required')->title(__('Правки публикуются после согласования'))->default(false),
+            Select::make('review_rule')->title(__('Нужно одобрение'))->options(ReviewRule::labels())->default(ReviewRule::All->value)
+                ->rules(['nullable', 'in:'.implode(',', array_keys(ReviewRule::labels()))]),
+            Number::make('freshness_days')->title(__('Срок актуальности, дней (пусто — без срока)'))->min(1)
+                ->rules(['nullable', 'integer', 'min:1', 'max:3650']),
         ];
     }
 
@@ -133,6 +141,17 @@ class SpaceResource extends Resource
             $data['owner_id'] = UserKey::of($user);
         }
 
-        $model->forceFill(array_intersect_key($data, array_flip(['key', 'name', 'type', 'description', 'owner_id'])));
+        if (array_key_exists('review_required', $data)) {
+            $data['review_required'] = filter_var($data['review_required'], FILTER_VALIDATE_BOOLEAN);
+        }
+        if (array_key_exists('review_rule', $data)) {
+            $data['review_rule'] = ReviewRule::tryFrom(Cast::string($data['review_rule'])) ?? ReviewRule::All;
+        }
+        if (array_key_exists('freshness_days', $data)) {
+            $days = Cast::nullableInt($data['freshness_days']);
+            $data['freshness_days'] = $days !== null && $days > 0 ? $days : null;
+        }
+
+        $model->forceFill(array_intersect_key($data, array_flip(['key', 'name', 'type', 'description', 'owner_id', 'review_required', 'review_rule', 'freshness_days'])));
     }
 }

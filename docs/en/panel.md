@@ -18,7 +18,8 @@ pages. State: `spaces`, `favourites`, `recent`.
 
 The list of visible spaces with key, name, type and archive date; the key
 links to the space screen. Create (the key is validated and upper-cased,
-the creator becomes the owner), edit name, type and description.
+the creator becomes the owner), edit name, type, description and the
+[review](review.md) settings: review required, rule, freshness period.
 
 ## Page templates — resource `wiki-templates`
 
@@ -67,6 +68,9 @@ Actions:
 | Add to favourites / Watch | `toggleFavourite`, `toggleWatch` | |
 | Suggest an edit | `proposeChange` | for readers who may not edit; see [proposals](proposals.md) |
 | Comment | `addComment` | `comment_quote` (empty: the whole page), `comment_body`; see [comments](comments.md) |
+| Send for review | `submitReview` | `reviewers`, `review_rule`, `review_message`; see [review](review.md) |
+| Approve / Changes needed | `approveReview`, `requestChanges` | reviewers; `review_note` |
+| More → Withdraw from review / Confirm it is current | `withdrawReview`, `confirmFresh` | editors |
 | More → Restrictions | `setRestrictions` | `view_subjects`, `edit_subjects`; see [restrictions](restrictions.md) |
 | More → Reply / Resolve / Reopen a discussion | `replyComment`, `resolveComment`, `reopenComment` | `thread_id`, `reply_body` |
 | More → Accept / Reject a proposal | `acceptProposal`, `rejectProposal` | editors; `proposal_id`, `decision_note` |
@@ -105,7 +109,10 @@ State: `page_id`, `space`, `slug`, `title`, `kind`, `version`, `updated_at`,
 `author`, `status`, `labels`, `favourite`, `watching`, `has_draft`,
 `draft_saved_at`, `edit_title`, `body`, `base_version_id`, `message`,
 `children`, `versions`, `current_version_id`, `proposals`, `comments`,
-`restrictions` (`view`, `edit`, `inherited`).
+`restrictions` (`view`, `edit`, `inherited`), `page_status`, `review_required`,
+`pending_version`, `review` (`id`, `status`, `rule`, `votes`). Under review
+the edit dialog (`body`, `edit_title`, `base_version_id`) starts from the
+pending version for editors.
 
 ## Diff — `/screens/wiki-diff?space=KEY&slug=…&from=N&to=M`
 

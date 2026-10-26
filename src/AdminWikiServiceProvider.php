@@ -92,6 +92,10 @@ final class AdminWikiServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         }
 
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\MarkOutdatedPages::class]);
+        }
+
         $this->publishes([
             __DIR__.'/../config/admin-wiki.php' => config_path('admin-wiki.php'),
         ], 'admin-wiki-config');

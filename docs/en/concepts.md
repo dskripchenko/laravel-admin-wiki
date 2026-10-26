@@ -12,6 +12,7 @@ A space groups pages and is the unit of access control.
 | `owner_id` | the creator, as a string |
 | `home_page_id` | the page a space opens on; the first root page by default |
 | `archived_at` | a flag; archived spaces are still readable |
+| `review_required`, `review_rule`, `freshness_days` | [review and freshness](review.md) |
 
 User ids are stored as strings, so the host may key users by integers or
 UUIDs; the pack never joins to the user table.

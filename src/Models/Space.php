@@ -6,6 +6,7 @@ namespace Dskripchenko\LaravelAdminWiki\Models;
 
 use Carbon\CarbonInterface;
 use Dskripchenko\LaravelAdminWiki\Contracts\WikiAccess;
+use Dskripchenko\LaravelAdminWiki\Enums\ReviewRule;
 use Dskripchenko\LaravelAdminWiki\Enums\SpaceType;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $home_page_id
  * @property string|null $owner_id
  * @property CarbonInterface|null $archived_at
+ * @property bool $review_required
+ * @property ReviewRule $review_rule
+ * @property int|null $freshness_days
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property CarbonInterface|null $deleted_at
@@ -40,6 +44,14 @@ class Space extends Model
         'type' => SpaceType::class,
         'home_page_id' => 'integer',
         'archived_at' => 'datetime',
+        'review_required' => 'boolean',
+        'review_rule' => ReviewRule::class,
+        'freshness_days' => 'integer',
+    ];
+
+    protected $attributes = [
+        'review_required' => false,
+        'review_rule' => 'all',
     ];
 
     /** @return HasMany<Page, $this> */
