@@ -35,6 +35,7 @@ class PageEditor
         private readonly ThreeWayMerge $merger,
         private readonly Differ $differ,
         private readonly Dispatcher $events,
+        private readonly CommentThreads $comments,
     ) {}
 
     /**
@@ -178,6 +179,9 @@ class PageEditor
             'updated_by' => UserKey::of($user),
         ])->save();
         $page->setRelation('currentVersion', $version);
+        // Inside the publishing transaction: the comments move with the text
+        // or are orphaned atomically with the new version.
+        $this->comments->reanchor($page, $version);
 
         $this->events->dispatch(new PageVersionPublished($page, $version, UserKey::of($user)));
 

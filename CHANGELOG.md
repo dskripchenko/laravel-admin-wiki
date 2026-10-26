@@ -48,3 +48,12 @@ adheres to [Semantic Versioning](https://semver.org/).
   plus the pack's narrower rules), and the optional `ContributionAccess`
   (`canPropose`, `canComment`) a host may implement next to `WikiAccess`.
 - `PageEditor::publish()` takes `keepDraft` to leave the user's draft alone.
+- **Inline comments.** Threads anchored to a quote of the page's Markdown
+  with prefix, suffix and offset (W3C Web Annotation `TextQuoteSelector`),
+  or to the whole page; replies, resolve, reopen. When a version becomes
+  current the open threads are found again by their quote (context decides
+  between repeats, whitespace may be reflowed) inside the publishing
+  transaction; threads whose quote is gone become orphaned and come back if
+  it returns. Pure-PHP `Anchoring\QuoteAnchorer`. Events `PageCommentAdded`,
+  `CommentThreadResolved`, `CommentsReanchored`. Panel: **Comment**, a
+  **Comments** tab with orphaned threads apart, reply, resolve and reopen.

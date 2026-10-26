@@ -42,8 +42,9 @@ Without `slug` the space's home page opens. Opening the page records it in
 - breadcrumbs (space / ancestors / page);
 - version, date, author, labels, status, your draft;
 - tabs: **Page** (rendered, with a table of contents), **Child pages**,
-  **History** (each version links to its changes), **Proposals** (open
-  change proposals with their diffs).
+  **History** (each version links to its changes), **Comments** (inline
+  threads, orphaned ones apart), **Proposals** (open change proposals with
+  their diffs).
 
 Actions:
 
@@ -53,6 +54,8 @@ Actions:
 | New child page | `createChild` | |
 | Add to favourites / Watch | `toggleFavourite`, `toggleWatch` | |
 | Suggest an edit | `proposeChange` | for readers who may not edit; see [proposals](proposals.md) |
+| Comment | `addComment` | `comment_quote` (empty: the whole page), `comment_body`; see [comments](comments.md) |
+| More → Reply / Resolve / Reopen a discussion | `replyComment`, `resolveComment`, `reopenComment` | `thread_id`, `reply_body` |
 | More → Accept / Reject a proposal | `acceptProposal`, `rejectProposal` | editors; `proposal_id`, `decision_note` |
 | More → Compare versions | `compare` | redirects to the diff screen |
 | More → Restore a version | `restoreVersion` | |
@@ -88,7 +91,7 @@ version: reopening the editor shows it.
 State: `page_id`, `space`, `slug`, `title`, `kind`, `version`, `updated_at`,
 `author`, `status`, `labels`, `favourite`, `watching`, `has_draft`,
 `draft_saved_at`, `edit_title`, `body`, `base_version_id`, `message`,
-`children`, `versions`, `current_version_id`, `proposals`.
+`children`, `versions`, `current_version_id`, `proposals`, `comments`.
 
 ## Diff — `/screens/wiki-diff?space=KEY&slug=…&from=N&to=M`
 
@@ -106,5 +109,8 @@ The state carries the structured result for a richer view: `added`,
   Reordering is done with **Move** and a position.
 - **No timed autosave.** Screens have no client-side timer; drafts are saved
   with **Save draft** (or by your own client calling `saveDraft`).
+- **Comments take the quote as text.** Selecting a passage in the rendered
+  page and highlighting anchored passages need range decorations in the
+  renderer and the wysiwyg editor.
 - **No presence / soft locks.** Concurrent edits are handled at publish time
   by the merge.

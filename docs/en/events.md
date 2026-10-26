@@ -14,6 +14,9 @@ commits, and never for work that was rolled back.
 | `ChangeProposalSubmitted` | a [change proposal](proposals.md) was recorded | `proposal`, `supersededIds` |
 | `ChangeProposalAccepted` | a proposal was published | `proposal`, `version`, `userId` |
 | `ChangeProposalRejected` | a proposal was declined | `proposal`, `userId` |
+| `PageCommentAdded` | an [inline comment](comments.md) thread was started or replied to | `comment` |
+| `CommentThreadResolved` | a thread was resolved (`resolved` true) or reopened | `thread`, `resolved`, `userId` |
+| `CommentsReanchored` | open threads were carried to a new current version | `page`, `version`, `anchoredIds`, `orphanedIds` |
 
 Namespace: `Dskripchenko\LaravelAdminWiki\Events`.
 

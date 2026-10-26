@@ -24,6 +24,7 @@ use Dskripchenko\LaravelAdminWiki\Exceptions\EditConflict;
 use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Models\PageVersion;
 use Dskripchenko\LaravelAdminWiki\Models\Space;
+use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesComments;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\Concerns\HandlesProposals;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
@@ -44,6 +45,7 @@ use Illuminate\Http\JsonResponse;
  */
 class WikiPageScreen extends WikiScreen
 {
+    use HandlesComments;
     use HandlesProposals;
 
     private const EDIT_MODAL = 'wiki-edit';
@@ -120,6 +122,7 @@ class WikiPageScreen extends WikiScreen
             ], $page->children()->get()->all()),
             'versions' => $versions,
             'proposals' => $this->proposalState($page),
+            'comments' => $this->commentState($page),
         ];
     }
 
@@ -148,6 +151,7 @@ class WikiPageScreen extends WikiScreen
                 ],
                 __('Подстраницы') => [Layout::markdown(fn (): string => $this->childrenList($page))],
                 __('История') => [Layout::markdown(fn (): string => $this->history($page))],
+                __('Комментарии (:count)', ['count' => $this->openThreadCount($page)]) => $this->commentsTab($page),
                 __('Предложения (:count)', ['count' => count($this->openProposals($page))]) => $this->proposalsTab($page),
             ]),
         ];
@@ -189,6 +193,7 @@ class WikiPageScreen extends WikiScreen
                     Select::make('child_kind')->title(__('Вид'))->options(PageKind::labels())->default(PageKind::Markdown->value)->required(),
                 ]),
             ...$this->proposeAction($page, $canEdit),
+            ...$this->commentAction($page),
             Button::make($engagement->isFavourite($page, $user) ? __('Убрать из избранного') : __('В избранное'))
                 ->withName('favourite')->method('toggleFavourite')->icon('star'),
             Button::make($engagement->isWatching($page, $user) ? __('Не следить') : __('Следить'))
@@ -201,6 +206,7 @@ class WikiPageScreen extends WikiScreen
                         ->default($page->currentVersion->number ?? 1)->required(),
                 ]),
                 ...$this->decideProposalActions($page, $canEdit),
+                ...$this->threadActions($page),
                 ModalAction::make(__('Восстановить версию'))->withName('restore_version')->method('restoreVersion')
                     ->permission(Permissions::EDIT)->canSee($canEdit)->fields([
                         Select::make('restore_number')->title(__('Версия'))->options($this->versionOptions($page))->required(),
