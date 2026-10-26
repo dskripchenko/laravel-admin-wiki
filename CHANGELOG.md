@@ -86,3 +86,9 @@ adheres to [Semantic Versioning](https://semver.org/).
   votes, **Send for review**, **Approve**, **Changes needed**, **Withdraw**,
   **Confirm it is current**; unpublished versions are shown to editors and
   reviewers only.
+- **Export and import primitives for git.** `Sync\SpaceExport` writes a
+  space or a subtree as `.md` / `.yaml` files with YAML front matter
+  (title, slug, labels, position, version), `index.md` for pages with
+  children; `Sync\GitImport` reads such a directory and turns changed files
+  into change proposals with the source `git`, based on the exported
+  version. No VCS dependency.

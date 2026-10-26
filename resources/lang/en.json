@@ -305,5 +305,10 @@
     "Вас нет среди согласующих этой версии": "You are not a reviewer of this version",
     "Вы уже высказались по этой версии": "You have already given your decision on this version",
     "Правки публикуются после согласования": "Edits are published after review",
-    "Срок актуальности, дней (пусто — без срока)": "Freshness period, days (empty: none)"
+    "Срок актуальности, дней (пусто — без срока)": "Freshness period, days (empty: none)",
+    "Не удалось создать каталог :dir": "Could not create the directory :dir",
+    "Не удалось записать файл :path": "Could not write the file :path",
+    "Адрес страницы :slug нельзя сделать именем файла": "The page address :slug cannot be used as a file name",
+    "Импорт из git: :path": "Imported from git: :path",
+    "Каталог :dir не найден": "Directory :dir not found"
 }
