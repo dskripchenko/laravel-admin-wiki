@@ -3,7 +3,10 @@
 A Confluence-like wiki inside a [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin)
 panel: spaces and page trees, Markdown and OpenAPI pages, immutable
 versions with diffs, drafts, three-way merge of concurrent edits, macros,
-labels, favourites and watches — with access decided by your application.
+labels, favourites and watches; change proposals from readers, language
+models and git; inline comments anchored to quotes; page restrictions;
+templates; review and freshness; export to and import from Markdown files —
+with access decided by your application.
 
 Pages are stored as Markdown, not HTML, so they stay readable for people,
 search, git and language models.
@@ -18,7 +21,8 @@ php artisan migrate
 The service provider registers itself and adds the plugin to the panel.
 Grant the permissions below to the roles that need them, and bind your own
 [access rules](docs/en/access.md) — by default every signed-in user may see
-and edit every space.
+and edit every space. Schedule `php artisan wiki:mark-outdated` daily if you
+use [freshness periods](docs/en/review.md#freshness).
 
 ## What you get
 
@@ -27,7 +31,8 @@ and edit every space.
 | **Wiki** (`/screens/wiki`) | the spaces you may see, your favourites and recently viewed pages |
 | **Wiki → Spaces** | the space list: create, rename, describe |
 | **Space** (`/screens/wiki-space?space=KEY`) | the page tree, the trash; new page, restore from trash, watch, archive |
-| **Page** (`/screens/wiki-page?space=KEY&slug=…`) | breadcrumbs, the rendered page with its table of contents, child pages, history; edit, save a draft, publish, compare, restore a version, move, copy, labels, favourite, watch, archive, trash |
+| **Page** (`/screens/wiki-page?space=KEY&slug=…`) | breadcrumbs, the rendered page with its table of contents, child pages, history, comments, proposals, review; edit, save a draft, publish, compare, restore a version, move, copy, labels, favourite, watch, archive, trash; suggest an edit, comment, restrict, send for review, approve, new page from a template |
+| **Wiki → Page templates** | global and per-space templates with `{{ placeholders }}` |
 | **Diff** (`/screens/wiki-diff?space=KEY&slug=…&from=1&to=2`) | the changes between two versions |
 
 ## Permissions
@@ -62,6 +67,12 @@ $result = app(PageEditor::class)->publish($page, $newBody, baseVersionId: $versi
 - [Macros](docs/en/macros.md)
 - [Access contract](docs/en/access.md)
 - [Panel screens](docs/en/panel.md)
+- [Change proposals](docs/en/proposals.md)
+- [Inline comments](docs/en/comments.md)
+- [Page restrictions](docs/en/restrictions.md)
+- [Templates](docs/en/templates.md)
+- [Review and freshness](docs/en/review.md)
+- [Export and import (git primitives)](docs/en/git.md)
 - [Events](docs/en/events.md)
 - [Roadmap](docs/en/roadmap.md)
 
