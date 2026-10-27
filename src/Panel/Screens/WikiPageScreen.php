@@ -71,6 +71,15 @@ class WikiPageScreen extends WikiScreen
         return $this->page()->title ?? __('Страница вики');
     }
 
+    /**
+     * Named by the page or space: a title is shown as written, even one
+     * that matches a translation key.
+     */
+    public function translatesName(): bool
+    {
+        return $this->page() === null;
+    }
+
     public function description(): ?string
     {
         $page = $this->page();

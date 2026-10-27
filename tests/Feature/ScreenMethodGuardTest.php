@@ -21,7 +21,9 @@ use Dskripchenko\LaravelAdminWiki\Tests\TestCase;
 final class ScreenMethodGuardTest extends TestCase
 {
     /** Methods a reader may call: personal state, navigation, proposals and comments (checked by their own rules). */
-    private const READER = ['compare', 'toggleFavourite', 'toggleWatch', 'discardDraft', 'proposeChange', 'addComment', 'replyComment', 'resolveComment', 'reopenComment', 'approveReview', 'requestChanges'];
+    private const READER = ['compare', 'toggleFavourite', 'toggleWatch', 'discardDraft', 'proposeChange', 'addComment', 'replyComment', 'resolveComment', 'reopenComment', 'approveReview', 'requestChanges',
+        // Read-only; reserved by laravel-admin from the release that brings it.
+        'translatesName'];
 
     protected function defineAdditionalEnvironment($app): void
     {

@@ -40,6 +40,15 @@ class WikiDiffScreen extends WikiScreen
         return $data === null ? __('Сравнение версий') : __('Изменения: :title', ['title' => $data['page']->title]);
     }
 
+    /**
+     * Named by the page or space: a title is shown as written, even one
+     * that matches a translation key.
+     */
+    public function translatesName(): bool
+    {
+        return $this->data() === null;
+    }
+
     public function description(): ?string
     {
         $data = $this->data();

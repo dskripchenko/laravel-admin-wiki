@@ -53,6 +53,15 @@ class WikiSpaceScreen extends WikiScreen
         return $this->space()->name ?? __('Пространство вики');
     }
 
+    /**
+     * Named by the page or space: a title is shown as written, even one
+     * that matches a translation key.
+     */
+    public function translatesName(): bool
+    {
+        return $this->space() === null;
+    }
+
     public function description(): ?string
     {
         return $this->space()?->key;
