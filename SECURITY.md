@@ -27,5 +27,27 @@ macro widens what a reader may see or do.
 
 ## Reporting a vulnerability
 
-Please report security issues privately to the author through GitHub's
-"Report a vulnerability" on the repository, not in public issues.
+Please report vulnerabilities privately. Use GitHub's private vulnerability
+reporting: **Security → Report a vulnerability** on
+[github.com/dskripchenko/laravel-admin-wiki](https://github.com/dskripchenko/laravel-admin-wiki/security/advisories/new),
+or write to denskrp90@gmail.com. Please include the version, the steps to
+reproduce and, if it matters, your `WikiAccess` implementation. Do not open
+a public issue for a vulnerability.
+
+You will get an answer within five working days. A confirmed issue is fixed in
+a patch release of every supported line, and published as a GitHub security
+advisory once the release is out.
+
+## Supported versions
+
+| Version | Supported |
+|---|---|
+| 0.1.x | ✅ |
+
+## Scope
+
+In scope: access decisions (`WikiAccess`, `PageAccess`, page restrictions),
+the screens and their actions, macros, rendering and storage of pages,
+versions, proposals, comments, export and import. Out of scope: the panel
+core itself, and a host's own implementations of the package's contracts
+and macros.

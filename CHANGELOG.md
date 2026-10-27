@@ -4,7 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] - 0.1.0
+## [Unreleased]
+
+## [0.1.0] - 2026-10-27
+
+First public release.
 
 ### Added
 - **Spaces and the page tree.** Spaces with a key, name, type (project, team,
@@ -92,3 +96,6 @@ adheres to [Semantic Versioning](https://semver.org/).
   children; `Sync\GitImport` reads such a directory and turns changed files
   into change proposals with the source `git`, based on the exported
   version. No VCS dependency.
+
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/dskripchenko/laravel-admin-wiki/releases/tag/v0.1.0
