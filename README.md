@@ -76,11 +76,20 @@ $result = app(PageEditor::class)->publish($page, $newBody, baseVersionId: $versi
 - [Events](docs/en/events.md)
 - [Roadmap](docs/en/roadmap.md)
 
+The same documentation in other languages:
+[Русский](docs/ru/getting-started.md) ·
+[Deutsch](docs/de/getting-started.md) ·
+[中文](docs/zh/getting-started.md).
+
 ## Requirements
 
 PHP 8.2–8.5, Laravel 11, 12 or 13, `dskripchenko/laravel-admin` ^1.61. No
 other runtime dependencies; `symfony/yaml`, when present, is used for full
 YAML validation of OpenAPI pages.
+
+## Security
+
+Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
 ## License
 
