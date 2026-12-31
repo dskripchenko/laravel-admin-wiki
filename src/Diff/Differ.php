@@ -160,7 +160,9 @@ final class Differ
             $to = min(count($entries) - 1, $index + $this->context);
             $last = count($ranges) - 1;
             if ($last >= 0 && $from <= $ranges[$last][1] + 1) {
-                $ranges[$last][1] = max($ranges[$last][1], $to);
+                // The whole element at once: assigning to its second key alone makes the
+                // first one optional for newer PHPStan, which then rejects the destructuring below.
+                $ranges[$last] = [$ranges[$last][0], max($ranges[$last][1], $to)];
             } else {
                 $ranges[] = [$from, $to];
             }
