@@ -43,6 +43,7 @@ php artisan vendor:publish --tag=admin-wiki-migrations
 | `content.diff_max_edits` | `2000` | после стольких правок изменённый блок показывается как полная замена |
 | `panel.recent_limit` | `20` | записей в «недавно просмотренных» и избранном |
 | `panel.versions_limit` | `50` | версий в списке на странице |
+| `mascot_menu` | `true` | добавить «Вики» в меню [маскота](https://github.com/dskripchenko/laravel-admin-mascot), если он установлен |
 
 ## Первые шаги
 

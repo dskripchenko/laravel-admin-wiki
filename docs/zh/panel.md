@@ -105,6 +105,14 @@
 摘要、两个版本的标题，以及放在代码块中的统一格式 diff。状态中携带结构化结果，以便实现更丰富的视图：
 `added`、`removed`、`hunks`（带词级 `segments` 的行）、`unified`。
 
+## 吉祥物菜单中的入口
+
+若安装了 `dskripchenko/laravel-admin-mascot`，本包会在点击吉祥物后打开的菜单中加入
+“Wiki”。只有拥有 `admin.wiki.view` 的人能看到该项，它指向
+`/{admin.path}/screens/wiki`，因此会跟随你为面板设置的路径（包括挂在根路径的面板）。
+吉祥物在 `composer.json` 中只是建议（`suggest`），不是依赖：没有它时什么都不会改变。
+在 `config/admin-wiki.php` 中设置 `'mascot_menu' => false` 可不添加该项。
+
 ## 面板集成的已知限制
 
 - **面板中尚无 diff 组件**——diff 以统一格式文本显示；结构化的 hunk 已放在状态中备用。

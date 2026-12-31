@@ -76,4 +76,14 @@ return [
         'recent_limit' => 20,
         'versions_limit' => 50,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Shortcut in the menu of the mascot
+    |--------------------------------------------------------------------------
+    | With dskripchenko/laravel-admin-mascot installed, the pack adds "Wiki" to
+    | the menu that opens when a person clicks the mascot. false keeps it out.
+    | Without the mascot this does nothing.
+    */
+    'mascot_menu' => true,
 ];

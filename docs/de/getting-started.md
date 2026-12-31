@@ -44,6 +44,7 @@ php artisan vendor:publish --tag=admin-wiki-migrations
 | `content.diff_max_edits` | `2000` | ab dieser Anzahl von Änderungen wird ein geänderter Block als vollständige Ersetzung angezeigt |
 | `panel.recent_limit` | `20` | Einträge in „Zuletzt angesehen“ und in den Favoriten |
 | `panel.versions_limit` | `50` | auf einer Seite aufgeführte Versionen |
+| `mascot_menu` | `true` | „Wiki“ in das Menü [des Maskottchens](https://github.com/dskripchenko/laravel-admin-mascot) aufnehmen, wenn es installiert ist |
 
 ## Erste Schritte im Panel
 

@@ -125,6 +125,16 @@ einem Codeblock. Der Zustand trägt das strukturierte Ergebnis für eine
 reichhaltigere Ansicht: `added`, `removed`, `hunks` (Zeilen mit
 Wort-`segments`), `unified`.
 
+## Ein Eintrag im Menü des Maskottchens
+
+Ist `dskripchenko/laravel-admin-mascot` installiert, nimmt das Paket „Wiki“ in
+das Menü auf, das sich per Klick auf das Maskottchen öffnet. Den Eintrag sehen
+nur Personen mit `admin.wiki.view`; er führt zu `/{admin.path}/screens/wiki` und
+folgt damit dem Pfad, den Sie dem Panel gegeben haben (auch einem Panel im
+Wurzelverzeichnis). Das Maskottchen ist in `composer.json` ein Vorschlag
+(`suggest`), keine Anforderung: ohne es ändert sich nichts. Mit
+`'mascot_menu' => false` in `config/admin-wiki.php` bleibt der Eintrag draußen.
+
 ## Bekannte Grenzen der Panel-Integration
 
 - **Noch keine Diff-Komponente im Panel** — der Diff wird als

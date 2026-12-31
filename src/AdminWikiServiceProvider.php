@@ -21,6 +21,7 @@ use Dskripchenko\LaravelAdminWiki\Rendering\PageRenderer;
 use Dskripchenko\LaravelAdminWiki\Services\PageRestrictions;
 use Dskripchenko\LaravelAdminWiki\Support\Cast;
 use Dskripchenko\LaravelAdminWiki\Support\EloquentUserDirectory;
+use Dskripchenko\LaravelAdminWiki\Support\MascotShortcut;
 use Dskripchenko\LaravelAdminWiki\Support\NoGroups;
 use Dskripchenko\LaravelAdminWiki\Support\PanelUrls;
 use Illuminate\Contracts\Foundation\Application;
@@ -102,5 +103,7 @@ final class AdminWikiServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../database/migrations' => database_path('migrations'),
         ], 'admin-wiki-migrations');
+
+        MascotShortcut::register();
     }
 }
