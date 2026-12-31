@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
 ### Added
 - **Excerpts of pages for answers.** `Services\PageHelp::passages($question, $user, $limit = 5)`
   gives the pages that hold the words of a question, the best first, each as
@@ -140,6 +142,7 @@ First public release.
   false keeps it out. The mascot is a `suggest` in `composer.json`, not a
   requirement: without it nothing happens.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/dskripchenko/laravel-admin-wiki/releases/tag/v0.1.0
