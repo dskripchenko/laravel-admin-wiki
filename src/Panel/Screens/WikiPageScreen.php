@@ -35,6 +35,7 @@ use Dskripchenko\LaravelAdminWiki\Rendering\Markdown;
 use Dskripchenko\LaravelAdminWiki\Rendering\PageRenderer;
 use Dskripchenko\LaravelAdminWiki\Services\Engagement;
 use Dskripchenko\LaravelAdminWiki\Services\PageEditor;
+use Dskripchenko\LaravelAdminWiki\Services\PageHelp;
 use Dskripchenko\LaravelAdminWiki\Services\PageTree;
 use Dskripchenko\LaravelAdminWiki\Services\TreeNode;
 use Dskripchenko\LaravelAdminWiki\Support\Cast;
@@ -119,6 +120,7 @@ class WikiPageScreen extends WikiScreen
             'status' => $page->isArchived() ? 'archived' : 'current',
             'labels' => $labels,
             'labels_text' => implode(', ', $labels),
+            'help_key' => $page->help_key,
             'favourite' => $engagement->isFavourite($page, $user),
             'watching' => $engagement->isWatching($page, $user),
             'has_draft' => $draft !== null,
@@ -159,6 +161,7 @@ class WikiPageScreen extends WikiScreen
                 TextEntry::make('updated_at')->label(__('Изменена'))->asDateTime(),
                 TextEntry::make('author')->label(__('Автор')),
                 TextEntry::make('labels_text')->label(__('Метки')),
+                ...($this->canEdit($page) ? [TextEntry::make('help_key')->label(__('Подсказка для экрана'))] : []),
                 BadgeEntry::make('status')->label(__('Статус'))
                     ->colors(['current' => 'success', 'archived' => 'warning'])
                     ->labels(['current' => 'Актуальна', 'archived' => 'В архиве']),
@@ -254,6 +257,11 @@ class WikiPageScreen extends WikiScreen
                 ModalAction::make(__('Метки'))->withName('labels')->method('setLabels')
                     ->permission(Permissions::EDIT)->canSee($canEdit)->fields([
                         TagsInput::make('labels')->title(__('Метки'))->default($engagement->labels($page)),
+                    ]),
+                ModalAction::make(__('Подсказка для экрана'))->withName('help_key')->method('setHelpKey')
+                    ->permission(Permissions::EDIT)->canSee($canEdit)->fields([
+                        Input::make('help_key')->title(__('Ключ экрана: r/ключ, screens/ключ, settings/группа или dashboard (пусто, чтобы снять)'))
+                            ->default($page->help_key),
                     ]),
                 Button::make($page->isArchived() ? __('Вернуть из архива') : __('В архив'))->withName('archive')->method('toggleArchive')
                     ->permission(Permissions::EDIT)->canSee($canEdit),
@@ -436,6 +444,19 @@ class WikiPageScreen extends WikiScreen
         app(Engagement::class)->setLabels($page, is_array($labels) ? $labels : []);
 
         return ['message' => __('Метки сохранены'), 'refresh' => true];
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    public function setHelpKey(array $state): array
+    {
+        $page = $this->pageOf($state);
+        $this->assertCanEdit($page);
+        $key = $this->attempt(fn (): ?string => app(PageHelp::class)->assign($page, self::text($state, 'help_key')));
+
+        return ['message' => $key === null ? __('Подсказка снята') : __('Подсказка сохранена'), 'refresh' => true];
     }
 
     /**

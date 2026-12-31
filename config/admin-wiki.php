@@ -79,6 +79,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Search
+    |--------------------------------------------------------------------------
+    | The group "Wiki" in the ⌘K palette of the panel. false keeps it out, for
+    | a host that searches its pages another way.
+    */
+    'search' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | Shortcut in the menu of the mascot
     |--------------------------------------------------------------------------
     | With dskripchenko/laravel-admin-mascot installed, the pack adds "Wiki" to
