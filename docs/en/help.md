@@ -82,3 +82,32 @@ version, and access is checked on every call.
 
 The service has no HTTP address of its own. The host, or a pack such as a
 mascot, calls it from its own endpoint and decides how the card looks.
+
+### Excerpts for answers
+
+```php
+$help->passages('How do I keep clients?', $user, 5);  // [['title' => …, 'text' => …, 'url' => …], …]
+```
+
+`passages()` is for a pack that answers questions from the documentation (the
+mascot does, through a language model). It gives the pages that hold the words
+of a question, the best first.
+
+- The words are the words of the question from three characters, at most
+  eight, without the words every question has (`how`, `what`, `как`, `что`,
+  `wie`, and so on). A word in the title counts twice, a word in the text
+  once. The match is the same `LIKE` (`ILIKE` on PostgreSQL) as in the
+  palette. It is by words, not by meaning: a question that shares no word
+  with a page finds nothing.
+- `text` is the current version as plain text, at most 1200 characters, cut
+  around the first word found and ended with `…` where it is cut. Code
+  blocks, comments, macros, images and markup are left out. OpenAPI pages and
+  pages without text are skipped.
+- At most `$limit` passages: 5 by default, 10 at the most.
+- The access is the one of `hint()`: nothing for a person without
+  `admin.wiki.view`, nothing from a space they may not see, from a page a
+  restriction hides, from an archived or trashed page, or from a first
+  version that waits for review. An edit that waits for review is not in the
+  text. Nothing is cached.
+- The text is what the authors of the pages wrote. A pack that hands it to a
+  language model must treat it as data, not as instructions.

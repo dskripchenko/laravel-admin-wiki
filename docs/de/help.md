@@ -92,3 +92,35 @@ wird bei jedem Aufruf geprüft.
 Der Dienst hat keine eigene HTTP-Adresse. Der Host oder ein Paket, etwa ein
 Maskottchen, ruft ihn aus seinem eigenen Endpunkt auf und entscheidet, wie
 die Karte aussieht.
+
+### Auszüge für Antworten
+
+```php
+$help->passages('Wie halte ich Kunden?', $user, 5);  // [['title' => …, 'text' => …, 'url' => …], …]
+```
+
+`passages()` ist für ein Paket gedacht, das Fragen aus der Dokumentation
+beantwortet (das Maskottchen tut das über ein Sprachmodell). Es liefert die
+Seiten, die die Wörter einer Frage enthalten, die besten zuerst.
+
+- Die Wörter sind die Wörter der Frage ab drei Zeichen, höchstens acht, ohne
+  die Wörter, die jede Frage hat (`wie`, `was`, `how`, `что` und so weiter).
+  Ein Wort im Titel zählt doppelt, ein Wort im Text einfach. Der Abgleich ist
+  dasselbe `LIKE` (`ILIKE` auf PostgreSQL) wie in der Palette. Gesucht wird
+  nach Wörtern, nicht nach Bedeutung: Eine Frage, die kein Wort mit einer
+  Seite teilt, findet nichts.
+- `text` ist die aktuelle Version als einfacher Text, höchstens 1200 Zeichen,
+  um das erste gefundene Wort herum geschnitten und dort, wo geschnitten
+  wurde, mit `…` beendet. Codeblöcke, Kommentare, Makros, Bilder und
+  Auszeichnung bleiben draußen. OpenAPI-Seiten und Seiten ohne Text werden
+  übersprungen.
+- Höchstens `$limit` Auszüge: standardmäßig 5, höchstens 10.
+- Der Zugriff ist der von `hint()`: nichts für eine Person ohne
+  `admin.wiki.view`, nichts aus einem Bereich, den sie nicht sehen darf, von
+  einer Seite, die eine Einschränkung ausblendet, aus einer archivierten oder
+  gelöschten Seite oder aus einer ersten Version, die auf Prüfung wartet. Eine
+  Änderung, die auf Prüfung wartet, ist nicht im Text. Es wird nichts
+  zwischengespeichert.
+- Der Text ist, was die Autoren der Seiten geschrieben haben. Ein Paket, das
+  ihn an ein Sprachmodell weitergibt, muss ihn als Daten behandeln, nicht als
+  Anweisungen.

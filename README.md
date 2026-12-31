@@ -36,7 +36,7 @@ use [freshness periods](docs/en/review.md#freshness).
 | **Wiki → Page templates** | global and per-space templates with `{{ placeholders }}` |
 | **Diff** (`/screens/wiki-diff?space=KEY&slug=…&from=1&to=2`) | the changes between two versions |
 | **⌘K palette** | the group "Wiki": pages by title, then by text, only those the person may see |
-| **Page → More → Help for a screen** | the key of the panel screen a page explains; `PageHelp` serves the card of a key |
+| **Page → More → Help for a screen** | the key of the panel screen a page explains; `PageHelp` serves the card of a key and, for answers, excerpts of pages |
 
 ## Permissions
 

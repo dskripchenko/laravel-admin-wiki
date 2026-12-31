@@ -13,6 +13,8 @@ use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Dskripchenko\LaravelAdminWiki\Support\Cast;
 use Dskripchenko\LaravelAdminWiki\Support\HelpText;
+use Dskripchenko\LaravelAdminWiki\Support\PassageSearch;
+use Dskripchenko\LaravelAdminWiki\Support\QuestionWords;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -37,6 +39,12 @@ class PageHelp
 
     /** The longest text of a card, in characters. */
     public const TEXT_LIMIT = 280;
+
+    /** The longest excerpt of a page for an answer, in characters. */
+    public const PASSAGE_LIMIT = 1200;
+
+    /** The most excerpts `passages()` returns. */
+    public const MAX_PASSAGES = 10;
 
     public function __construct(
         private readonly PageAccess $access,
@@ -113,6 +121,75 @@ class PageHelp
             'text' => $page->kind === PageKind::OpenApi ? '' : HelpText::firstParagraph($page->body(), self::TEXT_LIMIT),
             'url' => $this->urls->page($page->space->key, $page->slug),
         ];
+    }
+
+    /**
+     * Excerpts of the pages that hold the words of a question, for an answer
+     * made from the documentation: the best match first, at most `$limit`
+     * (and MAX_PASSAGES). Each is the title, a stretch of the current
+     * version as plain text (PASSAGE_LIMIT characters at most, around the
+     * first word found) and the address.
+     *
+     * The words of a question are searched in the pages the person reads on
+     * the screens of the wiki, the way `hint()` reads them: approved, not
+     * archived, not in the trash, in a space they may see and not hidden by a
+     * restriction, and only with the permission to open the wiki. An edit
+     * waiting for approval is not in the excerpt. OpenAPI pages are left out:
+     * a specification is not text to answer from. Nothing is cached.
+     *
+     * The search is by words, not by meaning: a question that shares no word
+     * with the pages finds nothing.
+     *
+     * @return list<array{title: string, text: string, url: string}>
+     */
+    public function passages(string $question, ?Authenticatable $user, int $limit = 5): array
+    {
+        $limit = max(0, min($limit, self::MAX_PASSAGES));
+        $words = QuestionWords::of($question);
+        if ($limit === 0 || $words === [] || $user === null || ! PermissionCheck::allows(Permissions::VIEW, $user)) {
+            return [];
+        }
+
+        $readable = $this->readable($user)->with(['space', 'currentVersion'])
+            ->where('wiki_pages.kind', '!=', PageKind::OpenApi->value);
+
+        $passages = [];
+        // More than asked for: the rule of a host may still turn a page away.
+        foreach (PassageSearch::rank($readable, $words, $limit * 3) as $page) {
+            if (! $this->access->canView($user, $page)) {
+                continue;
+            }
+            $text = HelpText::plain($page->body());
+            if ($text === '') {
+                continue;
+            }
+            $passages[] = [
+                'title' => $page->title,
+                'text' => HelpText::around($text, self::firstMatch($text, $words), self::PASSAGE_LIMIT),
+                'url' => $this->urls->page($page->space->key, $page->slug),
+            ];
+            if (count($passages) === $limit) {
+                break;
+            }
+        }
+
+        return $passages;
+    }
+
+    /**
+     * @param  list<string>  $words
+     */
+    private static function firstMatch(string $text, array $words): ?int
+    {
+        $first = null;
+        foreach ($words as $word) {
+            $at = mb_stripos($text, $word);
+            if ($at !== false && ($first === null || $at < $first)) {
+                $first = $at;
+            }
+        }
+
+        return $first;
     }
 
     /**

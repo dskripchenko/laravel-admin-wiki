@@ -63,6 +63,84 @@ final class HelpText
     }
 
     /**
+     * The whole page as plain text, one block (a paragraph, a heading, a list
+     * item, a table row) to a line: no fenced code, comments, block macros,
+     * rules, images, tags or markup. What a model is shown instead of the
+     * page; the page itself never leaves.
+     */
+    public static function plain(string $markdown): string
+    {
+        $lines = [];
+        $fence = null;
+        $comment = false;
+
+        foreach (explode("\n", str_replace(["\r\n", "\r"], "\n", $markdown)) as $line) {
+            if ($fence !== null) {
+                if (preg_match('/^ {0,3}'.preg_quote($fence, '/').'+\s*$/', $line) === 1) {
+                    $fence = null;
+                }
+
+                continue;
+            }
+            if ($comment) {
+                $comment = ! str_contains($line, '-->');
+
+                continue;
+            }
+            if (preg_match('/^ {0,3}(`{3,}|~{3,})/', $line, $m) === 1) {
+                $fence = $m[1];
+
+                continue;
+            }
+            if (preg_match('/^\s*<!--/', $line) === 1) {
+                $comment = ! str_contains($line, '-->');
+
+                continue;
+            }
+            if (trim($line) === ''
+                || preg_match('/^ {0,3}([-*_])(\s*\1){2,}\s*$/', $line) === 1
+                || preg_match('/^ {0,3}=+\s*$/', $line) === 1
+                || preg_match('/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/', $line) === 1
+                || preg_match('/^\s*\{\{.*\}\}\s*$/u', $line) === 1) {
+                continue;
+            }
+
+            $line = (string) preg_replace('/^ {0,3}#{1,6}\s+/', '', $line);
+            if (preg_match('/^\s*\|/', $line) === 1) {
+                $cells = array_filter(array_map('trim', explode('|', trim($line))), static fn (string $cell): bool => $cell !== '');
+                $line = implode('; ', $cells);
+            }
+
+            $text = self::finish([$line]);
+            if ($text !== '') {
+                $lines[] = $text;
+            }
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * A stretch of plain text of at most `$limit` characters that begins a
+     * little before the character position `$at` (null: at the start of the
+     * text), at the start of a word. An ellipsis marks each end that was cut.
+     */
+    public static function around(string $text, ?int $at, int $limit): string
+    {
+        $start = 0;
+        if ($at !== null && $at > intdiv($limit, 4)) {
+            $start = $at - intdiv($limit, 4);
+            if (preg_match('/\s/u', mb_substr($text, $start - 1, 1)) !== 1) {
+                $rest = (string) preg_replace('/^\S*\s*/u', '', mb_substr($text, $start), 1);
+                $start = mb_strlen($text) - mb_strlen($rest);
+            }
+        }
+        $tail = mb_substr($text, $start);
+
+        return $start === 0 ? self::cut($tail, $limit) : '…'.self::cut($tail, $limit - 1);
+    }
+
+    /**
      * A line that is no part of a paragraph: a heading, a rule, a table row,
      * a block macro, a comment.
      */
