@@ -9,11 +9,9 @@ use Dskripchenko\LaravelAdminWiki\Contracts\PageUrlGenerator;
 use Dskripchenko\LaravelAdminWiki\Models\Page;
 use Dskripchenko\LaravelAdminWiki\Permissions;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\PostgresConnection;
 use Illuminate\Database\Query\Grammars\Grammar;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The group "Wiki" of the ⌘K palette: pages by their title, then by their
@@ -97,10 +95,9 @@ final class WikiSearch
      * `column LIKE ? ESCAPE '!'`: the operator and the column are ours, the
      * needle is a binding.
      */
-    private static function like(Grammar $grammar, string $column, string $operator): Expression
+    private static function like(Grammar $grammar, string $column, string $operator): string
     {
-        // The column and the operator are fixed by this class, which PHPStan cannot see through a concatenation.
-        // @phpstan-ignore argument.type
-        return DB::raw($grammar->wrap($column).' '.$operator." ? escape '!'");
+        // A plain string, not DB::raw(): Laravel 11 takes only a string in whereRaw().
+        return $grammar->wrap($column).' '.$operator." ? escape '!'";
     }
 }
