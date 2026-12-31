@@ -6,14 +6,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- **A shortcut in the menu of the mascot.** With
-  `dskripchenko/laravel-admin-mascot` installed, the pack adds "Wiki" to its
-  menu, for the people who hold `admin.wiki.view`. `admin-wiki.mascot_menu` =>
-  false keeps it out. The mascot is a `suggest` in `composer.json`, not a
-  requirement: without it nothing happens.
-
-## [0.1.0] - 2026-10-27
+## [0.1.0] - 2026-12-31
 
 First public release.
 
@@ -103,6 +96,11 @@ First public release.
   children; `Sync\GitImport` reads such a directory and turns changed files
   into change proposals with the source `git`, based on the exported
   version. No VCS dependency.
+- **A shortcut in the menu of the mascot.** With
+  `dskripchenko/laravel-admin-mascot` installed, the pack adds "Wiki" to its
+  menu, for the people who hold `admin.wiki.view`. `admin-wiki.mascot_menu` =>
+  false keeps it out. The mascot is a `suggest` in `composer.json`, not a
+  requirement: without it nothing happens.
 
 [Unreleased]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/dskripchenko/laravel-admin-wiki/releases/tag/v0.1.0
