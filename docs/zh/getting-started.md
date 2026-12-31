@@ -41,6 +41,7 @@ php artisan vendor:publish --tag=admin-wiki-migrations
 | `content.diff_max_edits` | `2000` | 编辑数超过此值时，变更块整体显示为替换 |
 | `panel.recent_limit` | `20` | “最近浏览”和收藏夹中的条目数 |
 | `panel.versions_limit` | `50` | 页面上列出的版本数 |
+| `search` | `true` | 面板 ⌘K 面板中的“Wiki”分组，见[搜索与屏幕帮助](help.md) |
 | `mascot_menu` | `true` | 若安装了[吉祥物](https://github.com/dskripchenko/laravel-admin-mascot)，在其菜单中加入“Wiki” |
 
 ## 第一步

@@ -6,6 +6,8 @@ favourites, watches and the access contract — and, on top of them, change
 proposals, inline comments, page restrictions, templates, review and
 freshness, and export/import primitives for git.
 
+Version 0.2 adds search in the ⌘K palette and pages as help for screens of the panel.
+
 Planned next:
 
 - **Git synchronisation** on top of the export/import primitives — a space

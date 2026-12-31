@@ -5,8 +5,9 @@ panel: spaces and page trees, Markdown and OpenAPI pages, immutable
 versions with diffs, drafts, three-way merge of concurrent edits, macros,
 labels, favourites and watches; change proposals from readers, language
 models and git; inline comments anchored to quotes; page restrictions;
-templates; review and freshness; export to and import from Markdown files —
-with access decided by your application.
+templates; review and freshness; export to and import from Markdown files;
+search in the ⌘K palette and pages as help for panel screens — with access
+decided by your application.
 
 Pages are stored as Markdown, not HTML, so they stay readable for people,
 search, git and language models.
@@ -34,6 +35,8 @@ use [freshness periods](docs/en/review.md#freshness).
 | **Page** (`/screens/wiki-page?space=KEY&slug=…`) | breadcrumbs, the rendered page with its table of contents, child pages, history, comments, proposals, review; edit, save a draft, publish, compare, restore a version, move, copy, labels, favourite, watch, archive, trash; suggest an edit, comment, restrict, send for review, approve, new page from a template |
 | **Wiki → Page templates** | global and per-space templates with `{{ placeholders }}` |
 | **Diff** (`/screens/wiki-diff?space=KEY&slug=…&from=1&to=2`) | the changes between two versions |
+| **⌘K palette** | the group "Wiki": pages by title, then by text, only those the person may see |
+| **Page → More → Help for a screen** | the key of the panel screen a page explains; `PageHelp` serves the card of a key |
 
 ## Permissions
 
@@ -67,6 +70,7 @@ $result = app(PageEditor::class)->publish($page, $newBody, baseVersionId: $versi
 - [Macros](docs/en/macros.md)
 - [Access contract](docs/en/access.md)
 - [Panel screens](docs/en/panel.md)
+- [Search and help for screens](docs/en/help.md)
 - [Change proposals](docs/en/proposals.md)
 - [Inline comments](docs/en/comments.md)
 - [Page restrictions](docs/en/restrictions.md)
@@ -83,7 +87,7 @@ The same documentation in other languages:
 
 ## Requirements
 
-PHP 8.2–8.5, Laravel 11, 12 or 13, `dskripchenko/laravel-admin` ^1.61. No
+PHP 8.2–8.5, Laravel 11, 12 or 13, `dskripchenko/laravel-admin` ^1.73. No
 other runtime dependencies; `symfony/yaml`, when present, is used for full
 YAML validation of OpenAPI pages.
 

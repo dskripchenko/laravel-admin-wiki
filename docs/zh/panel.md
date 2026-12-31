@@ -43,7 +43,7 @@
 不带 `slug` 时打开空间的主页。打开页面时会将其记入“最近浏览”。
 
 - 面包屑导航（空间 / 祖先页面 / 页面）；
-- 版本、日期、作者、标签、状态、你的草稿；
+- 版本、日期、作者、标签、状态、你的草稿、帮助键（仅编辑者可见）；
 - 选项卡：**Page**（渲染后的内容，带目录）、**Child pages**、
   **History**（每个版本都链接到其变更）、**Comments**（行内讨论串，孤立的单独列出）、
   **Proposals**（未决的修改建议及其 diff）。
@@ -68,6 +68,7 @@
 | More → Restore a version | `restoreVersion` | |
 | More → Move / Copy | `move`、`copy` | 目标：空间根（`space:KEY`）或某个页面（`page:ID`）；移动时可指定在同级中的位置，复制时可指定标题以及“包含子页面” |
 | More → Labels | `setLabels` | |
+| More → Help for a screen | `setHelpKey` | 编辑者；`help_key`；见[搜索与屏幕帮助](help.md) |
 | More → Archive | `toggleArchive` | |
 | More → Discard draft | `discardDraft` | |
 | More → Move to trash | `trash` | 页面连同其子树；重定向到空间 |
@@ -93,7 +94,7 @@
 此时用户的草稿中保存着带标记的合并结果，并基于当前版本：重新打开编辑器即可看到。
 
 状态：`page_id`、`space`、`slug`、`title`、`kind`、`version`、`updated_at`、
-`author`、`status`、`labels`、`favourite`、`watching`、`has_draft`、
+`author`、`status`、`labels`、`help_key`、`favourite`、`watching`、`has_draft`、
 `draft_saved_at`、`edit_title`、`body`、`base_version_id`、`message`、
 `children`、`versions`、`current_version_id`、`proposals`、`comments`、
 `restrictions`（`view`、`edit`、`inherited`）、`page_status`、`review_required`、
