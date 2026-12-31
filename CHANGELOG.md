@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **A shortcut in the menu of the mascot.** With
+  `dskripchenko/laravel-admin-mascot` installed, the pack adds "Wiki" to its
+  menu, for the people who hold `admin.wiki.view`. `admin-wiki.mascot_menu` =>
+  false keeps it out. The mascot is a `suggest` in `composer.json`, not a
+  requirement: without it nothing happens.
+
 ## [0.1.0] - 2026-10-27
 
 First public release.

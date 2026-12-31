@@ -8,3 +8,11 @@ parameters:
         - config
         - database
     tmpDir: .phpstan-cache
+    ignoreErrors:
+        # The mascot is a suggestion, not a requirement: its classes exist only where it is installed.
+        -
+            identifiers:
+                - class.notFound
+                - method.nonObject
+            path: src/Support/MascotShortcut.php
+            reportUnmatched: false

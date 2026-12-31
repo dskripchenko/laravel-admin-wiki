@@ -120,6 +120,16 @@ A summary, the titles of both versions and the unified diff in a code block.
 The state carries the structured result for a richer view: `added`,
 `removed`, `hunks` (lines with word `segments`), `unified`.
 
+## A shortcut in the menu of the mascot
+
+With `dskripchenko/laravel-admin-mascot` installed, the pack adds "Wiki" to the
+menu that opens when a person clicks the mascot. Only people who hold
+`admin.wiki.view` see the item, and it leads to `/{admin.path}/screens/wiki`, so
+it follows the path you gave the panel (a panel mounted at the root included).
+The mascot is a suggestion in `composer.json`, not a requirement: without it
+nothing changes. Set `'mascot_menu' => false` in `config/admin-wiki.php` to keep
+the item out.
+
 ## Known limits of the panel integration
 
 - **No diff component in the panel yet** — the diff is shown as unified
