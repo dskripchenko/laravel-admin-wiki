@@ -6,6 +6,20 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Excerpts of pages for answers.** `Services\PageHelp::passages($question, $user, $limit = 5)`
+  gives the pages that hold the words of a question, the best first, each as
+  `title`, `text` (the current version as plain text, at most 1200 characters,
+  cut around the first word found; no code blocks, comments, macros, images or
+  markup) and `url`. The search is by words, not by meaning: words from three
+  characters, at most eight, without the common words of English, Russian and
+  German; a word in the title counts twice. The access is the one of `hint()`:
+  `admin.wiki.view`, `WikiAccess`, restrictions, no archived or trashed pages,
+  no first version that waits for review, and an edit that waits is not in the
+  text. OpenAPI pages are skipped. At most 10 passages. Used by the mascot 1.5
+  to answer a question from the documentation. Documentation in four languages
+  (`docs/*/help.md`).
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

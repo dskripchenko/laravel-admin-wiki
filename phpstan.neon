@@ -21,5 +21,7 @@ parameters:
         -
             identifiers:
                 - argument.type
-            path: src/Support/WikiSearch.php
+            paths:
+                - src/Support/WikiSearch.php
+                - src/Support/PassageSearch.php
             reportUnmatched: false
