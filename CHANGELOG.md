@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 - **Search in the ⌘K palette.** The group "Wiki": pages by title, then by the
   text of the current version (from three characters), five at most. A person
@@ -124,5 +126,6 @@ First public release.
   false keeps it out. The mascot is a `suggest` in `composer.json`, not a
   requirement: without it nothing happens.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/dskripchenko/laravel-admin-wiki/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/dskripchenko/laravel-admin-wiki/releases/tag/v0.1.0
