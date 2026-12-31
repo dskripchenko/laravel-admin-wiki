@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property PageStatus $status
  * @property int|null $pending_version_id
  * @property CarbonInterface|null $verified_at
+ * @property string|null $help_key
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property CarbonInterface|null $deleted_at
@@ -120,6 +121,24 @@ class Page extends Model
     public function body(): string
     {
         return $this->currentVersion->body ?? '';
+    }
+
+    /**
+     * Pages whose current version somebody approved: the space needs no
+     * review, or the page passed it once (an edit waiting for approval does
+     * not take that back). What a reader may be told, as opposed to a first
+     * draft still under review.
+     *
+     * @param  Builder<Page>  $query
+     * @return Builder<Page>
+     */
+    public function scopeApproved(Builder $query): Builder
+    {
+        return $query->whereNotNull($query->qualifyColumn('current_version_id'))
+            ->where(static function (Builder $q): void {
+                $q->whereIn($q->qualifyColumn('status'), [PageStatus::Published->value, PageStatus::Outdated->value])
+                    ->orWhereNotNull($q->qualifyColumn('pending_version_id'));
+            });
     }
 
     /**

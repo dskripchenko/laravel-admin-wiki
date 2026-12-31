@@ -16,3 +16,10 @@ parameters:
                 - method.nonObject
             path: src/Support/MascotShortcut.php
             reportUnmatched: false
+        # The column and the operator of a LIKE are fixed by WikiSearch; the grammar's quoting makes the string look
+        # dynamic to the stubs of Laravel 13 (literal-string), which Laravel 11 and 12 do not have.
+        -
+            identifiers:
+                - argument.type
+            path: src/Support/WikiSearch.php
+            reportUnmatched: false

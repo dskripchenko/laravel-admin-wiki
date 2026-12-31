@@ -52,7 +52,7 @@ Without `slug` the space's home page opens. Opening the page records it in
 "recently viewed".
 
 - breadcrumbs (space / ancestors / page);
-- version, date, author, labels, status, your draft;
+- version, date, author, labels, status, your draft, the help key (editors only);
 - tabs: **Page** (rendered, with a table of contents), **Child pages**,
   **History** (each version links to its changes), **Comments** (inline
   threads, orphaned ones apart), **Proposals** (open change proposals with
@@ -78,6 +78,7 @@ Actions:
 | More → Restore a version | `restoreVersion` | |
 | More → Move / Copy | `move`, `copy` | destination: a space root (`space:KEY`) or a page (`page:ID`); move takes a position among siblings, copy a title and "with child pages" |
 | More → Labels | `setLabels` | |
+| More → Help for a screen | `setHelpKey` | editors; `help_key`; see [search and help](help.md) |
 | More → Archive | `toggleArchive` | |
 | More → Discard draft | `discardDraft` | |
 | More → Move to trash | `trash` | the page with its subtree; redirects to the space |
@@ -106,7 +107,7 @@ and the user's draft now holds the marked-up merge, based on the current
 version: reopening the editor shows it.
 
 State: `page_id`, `space`, `slug`, `title`, `kind`, `version`, `updated_at`,
-`author`, `status`, `labels`, `favourite`, `watching`, `has_draft`,
+`author`, `status`, `labels`, `help_key`, `favourite`, `watching`, `has_draft`,
 `draft_saved_at`, `edit_title`, `body`, `base_version_id`, `message`,
 `children`, `versions`, `current_version_id`, `proposals`, `comments`,
 `restrictions` (`view`, `edit`, `inherited`), `page_status`, `review_required`,

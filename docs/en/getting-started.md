@@ -43,6 +43,7 @@ php artisan vendor:publish --tag=admin-wiki-migrations
 | `content.diff_max_edits` | `2000` | past this many edits a changed block is shown as a whole replacement |
 | `panel.recent_limit` | `20` | entries in "recently viewed" and favourites |
 | `panel.versions_limit` | `50` | versions listed on a page |
+| `search` | `true` | the group "Wiki" in the ⌘K palette of the panel, see [search and help](help.md) |
 | `mascot_menu` | `true` | add "Wiki" to the menu of [the mascot](https://github.com/dskripchenko/laravel-admin-mascot), when it is installed |
 
 ## First steps

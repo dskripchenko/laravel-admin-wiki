@@ -27,6 +27,19 @@ class PanelUrls implements PageUrlGenerator
     }
 
     /**
+     * The address as the router of the panel takes it: without the path the
+     * panel is mounted at. The palette of the panel opens a result with the
+     * router, which adds that path itself.
+     */
+    public static function withoutPrefix(string $url): string
+    {
+        $path = trim(Cast::string(config('admin.path', 'admin')), '/');
+        $prefix = $path === '' ? '' : '/'.$path.'/';
+
+        return $prefix !== '' && str_starts_with($url, $prefix) ? substr($url, strlen($prefix) - 1) : $url;
+    }
+
+    /**
      * @param  array<string, string|int>  $query
      */
     private function screen(string $slug, array $query): string

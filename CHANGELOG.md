@@ -6,6 +6,28 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Search in the ⌘K palette.** The group "Wiki": pages by title, then by the
+  text of the current version (from three characters), five at most. A person
+  finds what the screens of the wiki show them (`WikiAccess`, restrictions),
+  only approved pages that are not archived or trashed, and only with
+  `admin.wiki.view`. `'search' => false` in the config keeps the group out.
+- **Help for screens.** `wiki_pages.help_key` (unique): the key of the panel
+  screen a page explains (`dashboard`, `r/{slug}`, `screens/{key}`,
+  `settings/{slug}`). `Services\PageHelp` assigns a key and gives the card of
+  a key (`hint()`: title, first paragraph as plain text, address) and the keys
+  a person has a card for (`keys()`); a hidden page and a missing one look the
+  same. The page screen gets the action "More → Help for a screen"
+  (`setHelpKey`) and shows the key to editors.
+- Documentation of both in four languages (`docs/*/help.md`).
+
+### Changed
+- Requires `dskripchenko/laravel-admin` ^1.73 (was ^1.61), the first release
+  with search providers.
+
+### Upgrade
+- Run `php artisan migrate`: one migration adds `wiki_pages.help_key`.
+
 ## [0.1.0] - 2026-12-31
 
 First public release.

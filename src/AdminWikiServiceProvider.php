@@ -18,6 +18,7 @@ use Dskripchenko\LaravelAdminWiki\Macros\MacroExpander;
 use Dskripchenko\LaravelAdminWiki\Macros\MacroRegistry;
 use Dskripchenko\LaravelAdminWiki\Macros\PageLookup;
 use Dskripchenko\LaravelAdminWiki\Rendering\PageRenderer;
+use Dskripchenko\LaravelAdminWiki\Services\PageHelp;
 use Dskripchenko\LaravelAdminWiki\Services\PageRestrictions;
 use Dskripchenko\LaravelAdminWiki\Support\Cast;
 use Dskripchenko\LaravelAdminWiki\Support\EloquentUserDirectory;
@@ -60,6 +61,7 @@ final class AdminWikiServiceProvider extends ServiceProvider
         $this->app->scopedIf(GroupResolver::class, NoGroups::class);
         $this->app->scopedIf(PageRestrictions::class);
         $this->app->scopedIf(PageAccess::class);
+        $this->app->scopedIf(PageHelp::class);
         $this->app->scopedIf(PageUrlGenerator::class, PanelUrls::class);
         $this->app->scopedIf(UserDirectory::class, EloquentUserDirectory::class);
         $this->app->scopedIf(PageLookup::class, EloquentPageLookup::class);

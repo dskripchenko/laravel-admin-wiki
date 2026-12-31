@@ -7,6 +7,8 @@ Zugriffsvertrag — und darauf aufbauend Änderungsvorschläge,
 Inline-Kommentare, Seiteneinschränkungen, Vorlagen, Prüfung und Aktualität
 sowie Export-/Import-Primitive für Git.
 
+Version 0.2 ergänzt die Suche in der ⌘K-Palette und Seiten als Hilfe für Bildschirme des Panels.
+
 Als Nächstes geplant:
 
 - **Git-Synchronisation** auf Basis der Export-/Import-Primitive — ein

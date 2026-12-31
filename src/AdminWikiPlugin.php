@@ -14,6 +14,7 @@ use Dskripchenko\LaravelAdminWiki\Panel\Screens\WikiDiffScreen;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\WikiHomeScreen;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\WikiPageScreen;
 use Dskripchenko\LaravelAdminWiki\Panel\Screens\WikiSpaceScreen;
+use Dskripchenko\LaravelAdminWiki\Support\WikiSearch;
 
 final class AdminWikiPlugin implements AdminPlugin
 {
@@ -33,6 +34,10 @@ final class AdminWikiPlugin implements AdminPlugin
     {
         $admin->resources([SpaceResource::class, TemplateResource::class]);
         $admin->screen([WikiHomeScreen::class, WikiSpaceScreen::class, WikiPageScreen::class, WikiDiffScreen::class]);
+
+        if ((bool) config('admin-wiki.search', true)) {
+            $admin->searchProviders([WikiSearch::provider()]);
+        }
 
         // The space, page and diff screens are reached by links with a query
         // string; alone in the sidebar they would open empty.

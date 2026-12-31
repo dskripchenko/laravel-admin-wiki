@@ -56,7 +56,7 @@ Ohne `slug` öffnet sich die Startseite des Bereichs. Das Öffnen der Seite
 vermerkt sie unter „Zuletzt angesehen“.
 
 - Brotkrumennavigation (Bereich / Vorfahren / Seite);
-- Version, Datum, Autor, Labels, Status, Ihr Entwurf;
+- Version, Datum, Autor, Labels, Status, Ihr Entwurf, der Hilfeschlüssel (nur für Bearbeitende);
 - Reiter: **Seite** (gerendert, mit Inhaltsverzeichnis), **Unterseiten**,
   **Verlauf** (jede Version verlinkt auf ihre Änderungen), **Kommentare**
   (Inline-Diskussionen, verwaiste gesondert), **Vorschläge** (offene
@@ -82,6 +82,7 @@ Aktionen:
 | Mehr → Version wiederherstellen | `restoreVersion` | |
 | Mehr → Verschieben / Kopieren | `move`, `copy` | Ziel: die Wurzel eines Bereichs (`space:KEY`) oder eine Seite (`page:ID`); Verschieben nimmt eine Position unter den Geschwistern, Kopieren einen Titel und „mit Unterseiten“ |
 | Mehr → Labels | `setLabels` | |
+| Mehr → Hilfe für einen Bildschirm | `setHelpKey` | Bearbeitende; `help_key`; siehe [Suche und Hilfe](help.md) |
 | Mehr → Archivieren | `toggleArchive` | |
 | Mehr → Entwurf verwerfen | `discardDraft` | |
 | Mehr → In den Papierkorb | `trash` | die Seite mit ihrem Teilbaum; leitet zum Bereich weiter |
@@ -110,7 +111,7 @@ und der Entwurf des Benutzers enthält nun die markierte Zusammenführung auf
 Basis der aktuellen Version: Ein erneutes Öffnen des Editors zeigt sie.
 
 Zustand: `page_id`, `space`, `slug`, `title`, `kind`, `version`, `updated_at`,
-`author`, `status`, `labels`, `favourite`, `watching`, `has_draft`,
+`author`, `status`, `labels`, `help_key`, `favourite`, `watching`, `has_draft`,
 `draft_saved_at`, `edit_title`, `body`, `base_version_id`, `message`,
 `children`, `versions`, `current_version_id`, `proposals`, `comments`,
 `restrictions` (`view`, `edit`, `inherited`), `page_status`, `review_required`,
