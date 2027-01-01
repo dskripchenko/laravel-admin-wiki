@@ -278,6 +278,16 @@ class WikiPageScreen extends WikiScreen
     // Editing -----------------------------------------------------------------
 
     /**
+     * Publishes a new version of the page from the editor.
+     *
+     * A page that changed meanwhile answers 409 (`edit_conflict`), and the person's work stays as a draft with conflict marks.
+     *
+     * @input integer $page_id The page.
+     * @input string $body The text of the page.
+     * @input string ?$edit_title The new title of the page.
+     * @input integer ?$base_version_id The version the editor started from, to spot a concurrent edit.
+     * @input string ?$message The note of the version.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -315,6 +325,13 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Saves the text of the editor as the person's draft of the page.
+     *
+     * @input integer $page_id The page.
+     * @input string $body The text of the page.
+     * @input string ?$edit_title The title of the draft.
+     * @input integer ?$base_version_id The version the draft is based on.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -329,6 +346,10 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Deletes the person's draft of the page.
+     *
+     * @input integer $page_id The page.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -342,6 +363,12 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Publishes an earlier version again, as a new one.
+     *
+     * @input integer $page_id The page.
+     * @input integer $restore_number The number of the version to bring back.
+     * @input string ?$restore_message The note of the new version.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -356,6 +383,12 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Answers with the address of the comparison of two versions, in `redirect_url`.
+     *
+     * @input integer $page_id The page.
+     * @input integer $compare_from The number of the older version.
+     * @input integer $compare_to The number of the newer version.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -371,6 +404,12 @@ class WikiPageScreen extends WikiScreen
     // Tree ----------------------------------------------------------------------
 
     /**
+     * Creates an empty page under this one.
+     *
+     * @input integer $page_id The page.
+     * @input string $child_title The title of the new page.
+     * @input string ?$child_kind The kind of the page [markdown, openapi]
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -386,7 +425,11 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
-     * A child page from a template.
+     * Creates a page under this one from a template. The values of the template's placeholders come as `tpl_{name}`.
+     *
+     * @input integer $page_id The page.
+     * @input integer $template_id The template.
+     * @input string ?$template_title The title; empty takes the pattern of the template.
      *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
@@ -399,6 +442,12 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Moves the page with its subpages under another page or to the root of a space.
+     *
+     * @input integer $page_id The page.
+     * @input string $move_target Where to: `space:KEY` for the root of a space, `page:ID` under that page.
+     * @input integer ?$move_position The place among the new siblings; absent puts it last.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -415,6 +464,13 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Copies the page under another page or to the root of a space.
+     *
+     * @input integer $page_id The page.
+     * @input string $copy_target Where to: `space:KEY` for the root of a space, `page:ID` under that page.
+     * @input string ?$copy_title The title of the copy; empty keeps the original's.
+     * @input boolean ?$copy_children Whether the subpages come along (true when absent).
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -430,6 +486,11 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Replaces the labels of the page.
+     *
+     * @input integer $page_id The page.
+     * @input array $labels The labels; a single string with commas is taken as well.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -447,6 +508,11 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Ties the page to a screen of the panel as its help, or unties it.
+     *
+     * @input integer $page_id The page.
+     * @input string ?$help_key The key of the screen (`r/key`, `screens/key`, `settings/group` or `dashboard`); empty unties.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -460,6 +526,10 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Archives the page, or brings it back from the archive.
+     *
+     * @input integer $page_id The page.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -473,6 +543,10 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Moves the page and its subpages to the trash, and answers with the address of the space.
+     *
+     * @input integer $page_id The page.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -491,6 +565,10 @@ class WikiPageScreen extends WikiScreen
     // Personal ----------------------------------------------------------------
 
     /**
+     * Adds the page to the person's favourites, or removes it.
+     *
+     * @input integer $page_id The page.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -506,6 +584,10 @@ class WikiPageScreen extends WikiScreen
     }
 
     /**
+     * Starts or stops the person's watching of the page.
+     *
+     * @input integer $page_id The page.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */

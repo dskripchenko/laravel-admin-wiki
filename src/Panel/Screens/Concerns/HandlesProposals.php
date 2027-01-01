@@ -154,6 +154,15 @@ trait HandlesProposals
     }
 
     /**
+     * Proposes a change of the page to its editors.
+     *
+     * @input integer $page_id The page.
+     * @input string $proposal_body The proposed text of the page.
+     * @input string ?$proposal_title The proposed title.
+     * @input string ?$proposal_rationale Why the change is proposed.
+     * @input array ?$proposal_links Links the proposal rests on; a single string with commas is taken as well.
+     * @input integer ?$current_version_id The version the proposal is based on.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -183,6 +192,12 @@ trait HandlesProposals
     }
 
     /**
+     * Accepts a proposal: its text becomes a new version of the page.
+     *
+     * @input integer $page_id The page.
+     * @input integer $proposal_id The proposal.
+     * @input string ?$decision_note The note of the decision.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -201,6 +216,12 @@ trait HandlesProposals
     }
 
     /**
+     * Rejects a proposal.
+     *
+     * @input integer $page_id The page.
+     * @input integer $proposal_id The proposal.
+     * @input string ?$decision_note Why.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */

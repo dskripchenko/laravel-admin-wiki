@@ -219,6 +219,13 @@ trait HandlesReview
     }
 
     /**
+     * Sends the current version of the page to be approved.
+     *
+     * @input integer $page_id The page.
+     * @input array $reviewers The people who approve, by id; a single string with commas is taken as well.
+     * @input string ?$review_rule How many must approve [all, any]
+     * @input string ?$review_message A word to the reviewers.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -237,6 +244,11 @@ trait HandlesReview
     }
 
     /**
+     * Approves the version under review. The last approval publishes it.
+     *
+     * @input integer $page_id The page.
+     * @input string ?$review_note The note of the approval.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -251,6 +263,11 @@ trait HandlesReview
     }
 
     /**
+     * Sends the version under review back to its author with remarks.
+     *
+     * @input integer $page_id The page.
+     * @input string ?$review_note The remarks.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -264,6 +281,10 @@ trait HandlesReview
     }
 
     /**
+     * Takes the version back from review.
+     *
+     * @input integer $page_id The page.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -281,6 +302,10 @@ trait HandlesReview
     }
 
     /**
+     * Marks a page that was flagged as outdated as up to date.
+     *
+     * @input integer $page_id The page.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
