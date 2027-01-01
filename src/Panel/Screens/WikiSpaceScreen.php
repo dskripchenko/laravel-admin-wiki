@@ -160,6 +160,13 @@ class WikiSpaceScreen extends WikiScreen
     }
 
     /**
+     * Creates an empty page in the space.
+     *
+     * @input integer $space_id The space.
+     * @input string $page_title The title of the new page.
+     * @input string ?$page_kind The kind of the page [markdown, openapi]
+     * @input integer ?$page_parent The parent page; absent puts it at the root.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -184,6 +191,13 @@ class WikiSpaceScreen extends WikiScreen
     }
 
     /**
+     * Creates a page in the space from a template. The values of the template's placeholders come as `tpl_{name}`.
+     *
+     * @input integer $space_id The space.
+     * @input integer $template_id The template.
+     * @input string ?$template_title The title; empty takes the pattern of the template.
+     * @input integer ?$template_parent The parent page; absent puts it at the root.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -203,6 +217,11 @@ class WikiSpaceScreen extends WikiScreen
     }
 
     /**
+     * Brings a page back from the trash of the space, with the subpages trashed together with it.
+     *
+     * @input integer $space_id The space.
+     * @input integer $trashed_page The page in the trash.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -221,6 +240,10 @@ class WikiSpaceScreen extends WikiScreen
     }
 
     /**
+     * Starts or stops the person's watching of the space.
+     *
+     * @input integer $space_id The space.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -236,6 +259,10 @@ class WikiSpaceScreen extends WikiScreen
     }
 
     /**
+     * Archives the space, or brings it back from the archive.
+     *
+     * @input integer $space_id The space.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -249,8 +276,10 @@ class WikiSpaceScreen extends WikiScreen
     }
 
     /**
-     * Lifts both restrictions of a page: the way out when a page was
-     * restricted to people who left.
+     * Lifts both restrictions of a page: the way out when a page was restricted to people who left.
+     *
+     * @input integer $space_id The space.
+     * @input integer $restricted_page The restricted page.
      *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>

@@ -79,6 +79,12 @@ trait HandlesRestrictions
     }
 
     /**
+     * Sets who may see the page and who may edit it. An empty list lifts the restriction.
+     *
+     * @input integer $page_id The page.
+     * @input array ?$view_subjects Who may see the page: `user:ID` or `group:NAME`; a single string with commas is taken as well.
+     * @input array ?$edit_subjects Who may edit the page, in the same form.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */

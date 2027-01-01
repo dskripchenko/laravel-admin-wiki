@@ -174,6 +174,12 @@ trait HandlesComments
     }
 
     /**
+     * Starts a discussion on the page.
+     *
+     * @input integer $page_id The page.
+     * @input string $comment_body The text of the comment.
+     * @input string ?$comment_quote The passage of the page it is about.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -192,6 +198,12 @@ trait HandlesComments
     }
 
     /**
+     * Answers in a discussion.
+     *
+     * @input integer $page_id The page.
+     * @input integer $thread_id The discussion.
+     * @input string $reply_body The text of the answer.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -206,6 +218,11 @@ trait HandlesComments
     }
 
     /**
+     * Closes a discussion. Its author and the editors of the page may.
+     *
+     * @input integer $page_id The page.
+     * @input integer $thread_id The discussion.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -220,6 +237,12 @@ trait HandlesComments
     }
 
     /**
+     * Opens a closed discussion again, with a reply when a reason is given.
+     *
+     * @input integer $page_id The page.
+     * @input integer $thread_id The discussion.
+     * @input string ?$reopen_reason Why, posted as a reply.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */

@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+### Changed
+- **The commands of the screens are described in the API reference.** The
+  panel's `runMethod` used to say only that `method` is a string. Every command
+  of the page and the space screens (publishing, drafts, versions, the tree,
+  comments, proposals, reviews, restrictions, templates, labels, favourites and
+  watching) now carries its summary and what it reads from `payload`, so the
+  reference at `/api/doc` lists them one by one. A test keeps it so:
+  `ScreenCommandSchema::undeclared()` is empty for every screen. No behaviour
+  changes. The pack requires core `^1.89`.
+
 ## [0.3.0] - 2026-12-31
 
 ### Added
